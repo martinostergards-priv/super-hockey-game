@@ -52,7 +52,7 @@ html,body{
     inset 0 2px 0 rgba(255,255,255,0.28),
     inset 0 -2px 0 rgba(0,0,0,0.48);
   padding:max(8px,env(safe-area-inset-top)) 14px 8px 14px;
-  z-index:10;flex-shrink:0;gap:8px;flex-wrap:wrap;
+  z-index:25;flex-shrink:0;gap:8px;flex-wrap:wrap;
 }
 #scoreboard::before,#scoreboard::after{
   content:'';position:absolute;top:50%;transform:translateY(-50%);
@@ -136,6 +136,29 @@ html,body{
 }
 .hud-btn:hover{background:linear-gradient(180deg, #4b5e7d 0%, #324159 100%)}
 .hud-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #0d131f}
+
+.pause-btn-wrap{position:relative;display:inline-flex;align-items:center}
+.mp-pause-block-msg{
+  position:absolute;
+  top:calc(100% + 7px);
+  left:50%;
+  transform:translateX(-50%);
+  width:max-content;
+  max-width:min(290px, 78vw);
+  padding:8px 11px;
+  background:linear-gradient(180deg, #450a0a 0%, #240606 100%);
+  border:2.5px solid #ef4444;
+  border-top-color:#fca5a5;
+  border-radius:7px;
+  color:#fef08a;
+  font-size:6.5px;
+  line-height:1.5;
+  text-align:center;
+  z-index:95;
+  pointer-events:none;
+  box-shadow:0 4px 0 #450a0a, 0 8px 18px rgba(0,0,0,0.75);
+  text-shadow:1px 1px 0 #000;
+}
 
 #pause-btn{
   min-height:38px;padding:8px 14px;font-size:8.5px;
@@ -1622,7 +1645,10 @@ body.touch-enabled .kb-toggle-btn{display:none!important}
             </div>
         </div>
         <div class="scoreboard-center hud-controls">
-            <button type="button" class="hud-btn" id="pause-btn">PAUS [P]</button>
+            <div class="pause-btn-wrap">
+                <button type="button" class="hud-btn" id="pause-btn">PAUS [P]</button>
+                <div id="mp-pause-block-msg" class="mp-pause-block-msg hidden" role="alert">DET GÅR INTE ATT PAUSA NÄR DU HAR JOINAT ETT RUM</div>
+            </div>
             <button type="button" class="hud-btn" id="sound-btn">LJUD:<span class="snd-led on" id="sound-led">PÅ</span></button>
         </div>
         <div class="scoreboard-right">
@@ -1744,20 +1770,14 @@ body.touch-enabled .kb-toggle-btn{display:none!important}
       <stop offset="72%" stop-color="#f59e0b"></stop>
       <stop offset="100%" stop-color="#b45309"></stop>
     </lineargradient>
-    <lineargradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fef08a"></stop>
-      <stop offset="50%" stop-color="#f59e0b"></stop>
-      <stop offset="100%" stop-color="#dc2626"></stop>
-    </lineargradient>
   </defs>
   <circle cx="55" cy="60" r="52" fill="url(#vsGlow)"></circle>
-  <!-- Jagged lightning bolt & energy burst -->
-  <polygon points="74,4 46,44 64,46 32,116 68,68 50,65" fill="url(#boltGrad)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"></polygon>
+  <!-- Star energy burst -->
   <polygon points="55,18 63,43 96,26 74,55 104,64 72,72 90,98 60,80 48,104 45,76 12,86 35,62 8,42 40,46" fill="#fde047" fill-opacity="0.88" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"></polygon>
   <polygon points="55,30 62,48 82,40 68,58 88,64 67,70 76,84 56,74 46,88 46,70 26,74 40,58 24,48 44,50" fill="#fffbeb" fill-opacity="0.92"></polygon>
   <!-- 3D VS Text -->
-  <text x="55" y="71" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="34" font-weight="900" fill="#7c2d12" stroke="#450a0a" stroke-width="8" stroke-linejoin="round" transform="skewX(-8) translate(9,3)">VS</text>
-  <text x="55" y="71" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="34" font-weight="900" fill="url(#vsMetal)" stroke="#9a3412" stroke-width="2.5" stroke-linejoin="round" transform="skewX(-8) translate(9,0)">VS</text>
+  <text x="55" y="76" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="44" font-weight="900" fill="#7c2d12" stroke="#450a0a" stroke-width="9.5" stroke-linejoin="round" transform="skewX(-8) translate(10,3)">VS</text>
+  <text x="55" y="76" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="44" font-weight="900" fill="url(#vsMetal)" stroke="#9a3412" stroke-width="2.8" stroke-linejoin="round" transform="skewX(-8) translate(10,0)">VS</text>
 </svg></div>
                     <div class="vs-team-card" id="away-team-col">
                         <div class="team-select-title">BORTALAG</div>
@@ -1980,31 +2000,25 @@ body.touch-enabled .kb-toggle-btn{display:none!important}
                     </div>
                     <div class="vs-bolt-badge"><svg viewBox="0 0 110 120" xmlns="http://www.w3.org/2000/svg" aria-label="VS">
   <defs>
-    <radialgradient id="vsGlow" cx="50%" cy="50%" r="50%">
+    <radialgradient id="cupVsGlow" cx="50%" cy="50%" r="50%">
       <stop offset="0%" stop-color="#fff9c4" stop-opacity="0.95"></stop>
       <stop offset="45%" stop-color="#f59e0b" stop-opacity="0.65"></stop>
       <stop offset="100%" stop-color="#ea580c" stop-opacity="0"></stop>
     </radialgradient>
-    <lineargradient id="vsMetal" x1="0%" y1="0%" x2="0%" y2="100%">
+    <lineargradient id="cupVsMetal" x1="0%" y1="0%" x2="0%" y2="100%">
       <stop offset="0%" stop-color="#fffbeb"></stop>
       <stop offset="35%" stop-color="#fde047"></stop>
       <stop offset="72%" stop-color="#f59e0b"></stop>
       <stop offset="100%" stop-color="#b45309"></stop>
     </lineargradient>
-    <lineargradient id="boltGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#fef08a"></stop>
-      <stop offset="50%" stop-color="#f59e0b"></stop>
-      <stop offset="100%" stop-color="#dc2626"></stop>
-    </lineargradient>
   </defs>
-  <circle cx="55" cy="60" r="52" fill="url(#vsGlow)"></circle>
-  <!-- Jagged lightning bolt & energy burst -->
-  <polygon points="74,4 46,44 64,46 32,116 68,68 50,65" fill="url(#boltGrad)" stroke="#7c2d12" stroke-width="2.5" stroke-linejoin="round"></polygon>
+  <circle cx="55" cy="60" r="52" fill="url(#cupVsGlow)"></circle>
+  <!-- Star energy burst -->
   <polygon points="55,18 63,43 96,26 74,55 104,64 72,72 90,98 60,80 48,104 45,76 12,86 35,62 8,42 40,46" fill="#fde047" fill-opacity="0.88" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"></polygon>
   <polygon points="55,30 62,48 82,40 68,58 88,64 67,70 76,84 56,74 46,88 46,70 26,74 40,58 24,48 44,50" fill="#fffbeb" fill-opacity="0.92"></polygon>
   <!-- 3D VS Text -->
-  <text x="55" y="71" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="34" font-weight="900" fill="#7c2d12" stroke="#450a0a" stroke-width="8" stroke-linejoin="round" transform="skewX(-8) translate(9,3)">VS</text>
-  <text x="55" y="71" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="34" font-weight="900" fill="url(#vsMetal)" stroke="#9a3412" stroke-width="2.5" stroke-linejoin="round" transform="skewX(-8) translate(9,0)">VS</text>
+  <text x="55" y="76" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="44" font-weight="900" fill="#7c2d12" stroke="#450a0a" stroke-width="9.5" stroke-linejoin="round" transform="skewX(-8) translate(10,3)">VS</text>
+  <text x="55" y="76" text-anchor="middle" font-family="'Press Start 2P', monospace" font-size="44" font-weight="900" fill="url(#cupVsMetal)" stroke="#9a3412" stroke-width="2.8" stroke-linejoin="round" transform="skewX(-8) translate(10,0)">VS</text>
 </svg></div>
                     <div class="vs-team-card">
                         <div class="team-select-title">MOTSTÅNDARE</div>
@@ -3066,11 +3080,11 @@ function resolveActiveKits() {
     const homeKit = h.homeKit;
     const hLum = colorLum(homeKit.j), aLum = colorLum(a.homeKit.j);
     const bothDark = hLum < 0.42 && aLum < 0.42;
-    const bothLight = hLum > 0.72 && aLum > 0.72;
+    const bothLight = hLum > 0.85 && aLum > 0.85;
     const clash = h.id === a.id || colorDist(homeKit.j, a.homeKit.j) < 155 || bothDark || bothLight;
     let awayKit = clash ? a.awayKit : a.homeKit;
     if (colorDist(homeKit.j, awayKit.j) < 130 || (colorLum(homeKit.j) < 0.42 && colorLum(awayKit.j) < 0.42)) {
-        if (colorLum(homeKit.j) > 0.72) {
+        if (colorLum(homeKit.j) > 0.85) {
             awayKit = a.homeKit.j !== '#ffffff' ? a.homeKit : K('#141414', '#141414', a.homeKit.st, a.homeKit.p, '#141414', '#141414', '#ffffff', a.homeKit.st, null, true);
         } else {
             awayKit = K('#ffffff', '#ffffff', a.homeKit.j, a.homeKit.p, '#ffffff', '#ffffff', a.homeKit.j, a.homeKit.j, null, true);
@@ -3459,6 +3473,7 @@ let matchGoalsLog = [];
 let lastPassStamp = -10;
 let lastPassTargetId = null;
 let lastPassWasCrossIce = false;
+let lastPassByTeam = { home: { stamp: -10, targetId: null, cross: false }, away: { stamp: -10, targetId: null, cross: false } };
 let currentShotIsCrossOT = false;
 let currentShotChainCount = 0;
 let pendingPassInFlight = false;
@@ -4879,7 +4894,12 @@ function positionBoxedPlayers() {
     let hSlot = 0, aSlot = 0;
     players.forEach(p => {
         if (!p.inBox) return;
-        p.vx = 0; p.vy = 0; p.stun = 0;
+        p.vx = 0; p.vy = 0; p.stun = 0; p.oneTimerQueued = 0;
+        if (puck.owner === p) puck.owner = null;
+        if (puck.passTarget && puck.passTarget.id === p.id) {
+            puck.passTarget = null;
+            puck.isPass = false;
+        }
         if (p.team === 'home') {
             p.x = -17; p.y = RINK.CY + 34 + hSlot * 28; p.angle = 0; hSlot++;
         } else {
@@ -5000,13 +5020,34 @@ function executeDelayedPenalty() {
     penalties[dp.team].push({ playerId: dp.offenderId, timeLeft: 20, active: isNowActive, waitWhistle: !isNowActive });
     if (offender) {
         offender.inBox = true;
+        offender.oneTimerQueued = 0;
         if (puck.owner === offender) puck.owner = null;
+        if (puck.passTarget && puck.passTarget.id === offender.id) {
+            puck.passTarget = null;
+            puck.isPass = false;
+        }
     }
     ensureMinThreeSkaters(dp.team);
     if (offender) {
         offender.inBox = true;
+        offender.oneTimerQueued = 0;
         if (puck.owner === offender) puck.owner = null;
-        if (offender.team === 'home' && players[controlledIdx] && players[controlledIdx].id === offender.id) {
+        if (puck.passTarget && puck.passTarget.id === offender.id) {
+            puck.passTarget = null;
+            puck.isPass = false;
+        }
+        if (typeof mp !== 'undefined' && mp.active && mp.isHost) {
+            const offIdx = players.findIndex(p => p.id === offender.id);
+            const altIdx = players.findIndex(p => p.team === offender.team && p.role !== 'G' && !p.inBox);
+            if (offIdx >= 0 && altIdx >= 0) {
+                for (const [uid, pIdx] of Object.entries(mp.playerIdxByUid)) {
+                    if (pIdx === offIdx) {
+                        mp.playerIdxByUid[uid] = altIdx;
+                        if (uid === mp.uid) controlledIdx = altIdx;
+                    }
+                }
+            }
+        } else if (offender.team === 'home' && players[controlledIdx] && players[controlledIdx].id === offender.id) {
             const alt = players.findIndex(p => p.team === 'home' && p.role !== 'G' && !p.inBox);
             if (alt >= 0) controlledIdx = alt;
         }
@@ -6635,12 +6676,18 @@ function startFaceoff(spot = FO_DOTS.CENTER) {
 const keys = {};
 const joyInput = { x: 0, y: 0, active: false, touchId: null };
 
+function teamHasHuman(team) {
+    if (typeof mp === 'undefined' || !mp.active) return team === 'home';
+    return Object.entries(mp.members || {}).some(([id, m]) => m && m.team === team && (id === mp.uid || mp.isRemoteActive(id)));
+}
+
 function getHomePuckCarrier() {
     if (typeof mp !== 'undefined' && mp.active && mp.isLocalLocked()) {
         const mine = players[controlledIdx];
         return (mine && puck.owner === mine && mine.role !== 'G') ? mine : null;
     }
-    if (puck.owner && puck.owner.team === 'home' && puck.owner.role !== 'G') {
+    const myTeam = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+    if (puck.owner && puck.owner.team === myTeam && puck.owner.role !== 'G') {
         const idx = players.findIndex(p => p.id === puck.owner.id);
         if (idx >= 0) controlledIdx = idx;
         return puck.owner;
@@ -6730,19 +6777,26 @@ function triggerCelebrationMove(p, type) {
 }
 
 function switchToNearestDefender() {
-    const homeSkaters = players.map((p, idx) => ({ p, idx })).filter(o => o.p.team === 'home' && o.p.role !== 'G' && !o.p.inBox);
-    if (!homeSkaters.length) return;
-    homeSkaters.sort((a, b) => Math.hypot(a.p.x - puck.x, a.p.y - puck.y) - Math.hypot(b.p.x - puck.x, b.p.y - puck.y));
-    if (homeSkaters[0].idx !== controlledIdx) controlledIdx = homeSkaters[0].idx;
-    else if (homeSkaters.length > 1) controlledIdx = homeSkaters[1].idx;
+    const myTeam = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+    const teamSkaters = players.map((p, idx) => ({ p, idx })).filter(o => o.p.team === myTeam && o.p.role !== 'G' && !o.p.inBox);
+    if (!teamSkaters.length) return;
+    teamSkaters.sort((a, b) => Math.hypot(a.p.x - puck.x, a.p.y - puck.y) - Math.hypot(b.p.x - puck.x, b.p.y - puck.y));
+    if (teamSkaters[0].idx !== controlledIdx) controlledIdx = teamSkaters[0].idx;
+    else if (teamSkaters.length > 1) controlledIdx = teamSkaters[1].idx;
     if (players[controlledIdx]) { players[controlledIdx].stamina = 1.0; players[controlledIdx].staminaLock = false; }
 }
 
 function firePass(passer, chargeRatio = 0.35) {
     const mates = players.filter(p => p.team === passer.team && p.role !== 'G' && !p.inBox && p.id !== passer.id && p.stun <= 0);
     if (!mates.length) return;
+    const passerIdx = players.indexOf(passer);
+    const remoteCtrl = (typeof mp !== 'undefined' && mp.active && mp.isHost) ? mp.getRemoteControlForIdx(passerIdx) : null;
+    const passerIsHumanTeam = teamHasHuman(passer.team);
     let aimAng = passer.angle, hasAimInput = false;
-    if (passer.team === 'home') {
+    if (remoteCtrl) {
+        const rix = remoteCtrl.inp.ix || 0, riy = remoteCtrl.inp.iy || 0;
+        if (Math.hypot(rix, riy) > 0.12) { aimAng = Math.atan2(riy, rix); hasAimInput = true; }
+    } else if (passerIsHumanTeam && (passerIdx === controlledIdx || passer.role === 'G')) {
         const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
         const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
         if (Math.hypot(ix, iy) > 0.12) { aimAng = Math.atan2(iy, ix); hasAimInput = true; }
@@ -6753,7 +6807,7 @@ function firePass(passer, chargeRatio = 0.35) {
         let diff = Math.abs(Math.atan2(dy, dx) - aimAng);
         while (diff > Math.PI) diff = Math.abs(diff - Math.PI * 2);
         const forwardBonus = passer.team === 'home' ? (passer.y - m.y) * 0.26 : (m.y - passer.y) * 0.26;
-        // Wider, more forgiving pass cone for home players
+        // Forgiving pass cone for human teams
         const coneBonus = diff < 0.72 ? 120 : 0;
         const sc = Math.cos(diff) * (hasAimInput ? 470 : 280) + coneBonus - dist * 0.13 + forwardBonus;
         if (sc > bestScore) { bestScore = sc; best = m; }
@@ -6790,15 +6844,30 @@ function firePass(passer, chargeRatio = 0.35) {
         if (oppGoalie) { oppGoalie.gReactDelay = 0.11; oppGoalie.gTargetX = startX; }
     }
 
-    if (passer.team === 'home') {
-        lastPassStamp = matchElapsed;
-        lastPassTargetId = best.id;
-        lastPassWasCrossIce = lateralDist > 65;
-        pendingPassInFlight = true;
-        matchStats.passes++;
-        checkMissions();
+    if (passerIsHumanTeam) {
+        lastPassByTeam[passer.team] = { stamp: matchElapsed, targetId: best.id, cross: lateralDist > 65 };
+        if (passer.team === 'home') {
+            lastPassStamp = matchElapsed;
+            lastPassTargetId = best.id;
+            lastPassWasCrossIce = lateralDist > 65;
+            pendingPassInFlight = true;
+            matchStats.passes++;
+            checkMissions();
+        }
         const bIdx = players.findIndex(p => p.id === best.id);
-        if (bIdx >= 0 && !(typeof mp !== 'undefined' && mp.active && mp.isLocalLocked())) controlledIdx = bIdx;
+        if (bIdx >= 0) {
+            if (typeof mp !== 'undefined' && mp.active && mp.isHost) {
+                if (mp.isTeamSoloHuman(passer.team)) {
+                    const soloUid = mp.getSoloHumanUid(passer.team);
+                    if (soloUid) {
+                        mp.playerIdxByUid[soloUid] = bIdx;
+                        if (soloUid === mp.uid) controlledIdx = bIdx;
+                    }
+                }
+            } else if (!(typeof mp !== 'undefined' && mp.active && mp.isLocalLocked())) {
+                controlledIdx = bIdx;
+            }
+        }
     }
     sound.playPass();
     updateTouchActionLabels();
@@ -6806,20 +6875,30 @@ function firePass(passer, chargeRatio = 0.35) {
 
 function fireShot(shooter, mode = 'wrist', chargeRatio = 0.85) {
     const diff = DIFFS[currentDifficulty];
-    const isOT = shooter.team === 'home' && shooter.id === lastPassTargetId && (matchElapsed - lastPassStamp) < 1.18;
-    const isCrossOT = isOT && lastPassWasCrossIce;
+    const tp = lastPassByTeam[shooter.team];
+    const shooterIsHumanTeam = teamHasHuman(shooter.team);
+    const isOT = shooterIsHumanTeam && tp && shooter.id === tp.targetId && (matchElapsed - tp.stamp) < 1.18;
+    const isCrossOT = isOT && tp.cross;
     const slap = mode === 'slap' || isOT;
     if (slap) shooter.slapSwingTimer = 0.32;
     const fireShotMult = (shooter.onFireTimer > 0) ? 1.12 : 1.0;
     const baseSpd = (isCrossOT ? 915 : (isOT ? 875 : (slap ? (660 + chargeRatio * 205) : 750))) * fireShotMult;
     if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx(slap ? 'slap' : 'shot');
     const goalY = shooter.team === 'home' ? RINK.GL_TOP : RINK.GL_BOT;
-    const oppGoalie = players.find(p => p.team !== shooter.team && p.role === 'G');
+    const oppGoalie = players.find(p => p.team !== shooter.team && gRoleCheck(p));
+    function gRoleCheck(p) { return p.role === 'G'; }
 
+    const shooterIdx = players.indexOf(shooter);
+    const remoteCtrl = (typeof mp !== 'undefined' && mp.active && mp.isHost) ? mp.getRemoteControlForIdx(shooterIdx) : null;
     let cornerOffset = 0;
     if (isCrossOT && oppGoalie) {
         cornerOffset = oppGoalie.x >= RINK.CX ? -24 : 24;
-    } else if (shooter.team === 'home') {
+    } else if (remoteCtrl) {
+        const rix = remoteCtrl.inp.ix || 0;
+        if (rix < -0.35) cornerOffset = -23;
+        else if (rix > 0.35) cornerOffset = 23;
+        else cornerOffset = (oppGoalie && oppGoalie.x > RINK.CX) ? -21 : 21;
+    } else if (shooterIsHumanTeam && shooterIdx === controlledIdx) {
         if (keys['ArrowLeft'] || joyInput.x < -0.35) cornerOffset = -23;
         else if (keys['ArrowRight'] || joyInput.x > 0.35) cornerOffset = 23;
         else cornerOffset = (oppGoalie && oppGoalie.x > RINK.CX) ? -21 : 21;
@@ -6838,8 +6917,8 @@ function fireShot(shooter, mode = 'wrist', chargeRatio = 0.85) {
         : (shooter.y < RINK.GL_BOT - 6 && shooter.y > RINK.BL_TOP - 160);
 
     let finalAng = shooter.angle;
-    if (inFront || shooter.team === 'away') {
-        const assist = isCrossOT ? 0.97 : (shooter.team === 'home' ? Math.max(0.89, diff.aimAssist) : 0.86);
+    if (inFront || !shooterIsHumanTeam) {
+        const assist = isCrossOT ? 0.97 : (shooterIsHumanTeam ? Math.max(0.89, diff.aimAssist) : 0.86);
         let d = directAng - shooter.angle;
         while (d > Math.PI) d -= Math.PI * 2;
         while (d < -Math.PI) d += Math.PI * 2;
@@ -6954,6 +7033,10 @@ function handleActionPress(code) {
         return;
     }
     if (code === 'KeyP' || code === 'Escape') {
+        if (typeof mp !== 'undefined' && mp.active && !mp.isHost) {
+            if (gameState !== 'MENU' && gameState !== 'BRIEFING') pauseGame();
+            return;
+        }
         if (gameState === 'PLAY' || gameState === 'FACEOFF' || gameState === 'GOAL' || gameState === 'SHOOTOUT' || gameState === 'SKILLS') pauseGame();
         else if (gameState === 'PAUSED') resumeGame();
         return;
@@ -7012,7 +7095,8 @@ function handleActionPress(code) {
         return;
     }
     if (gameState === 'GOAL') {
-        if (goalScoringTeam === 'home') {
+        const myTeam = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+        if (goalScoringTeam === myTeam) {
             const celPlayer = players[controlledIdx];
             if (!celPlayer) return;
             if (code === 'KeyW') { celPlayer.burst = 0.55; spawnSpray(celPlayer.x, celPlayer.y, -celPlayer.vx * 0.3, -celPlayer.vy * 0.3, 5); }
@@ -7025,13 +7109,14 @@ function handleActionPress(code) {
     }
     if (gameState !== 'PLAY') return;
 
+    const myTeam = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
     const carrier = getHomePuckCarrier();
     const me = carrier || players[controlledIdx];
     if (!me || me.stun > 0) return;
 
     if (code === 'KeyW') { if ((me.stamina ?? 1) > 0.05) spawnSpray(me.x, me.y, -me.vx * 0.3, -me.vy * 0.3, 5); return; }
 
-    if (puck.owner && puck.owner.team === 'home' && puck.owner.role === 'G') {
+    if (puck.owner && puck.owner.team === myTeam && puck.owner.role === 'G') {
         if (code === 'KeyS') {
             chargingShot = false; shotCharge = 0;
             chargingPass = true; passCharge = 0.08;
@@ -7045,7 +7130,8 @@ function handleActionPress(code) {
             chargingPass = true; passCharge = 0.08;
         } else if (code === 'KeyD') {
             chargingPass = false; passCharge = 0;
-            if (carrier.id === lastPassTargetId && (matchElapsed - lastPassStamp) < 0.95) {
+            const tp = lastPassByTeam[carrier.team];
+            if (tp && carrier.id === tp.targetId && (matchElapsed - tp.stamp) < 0.95) {
                 fireShot(carrier, 'slap', 1.0);
             } else {
                 chargingShot = true; shotCharge = 0.08;
@@ -7054,7 +7140,7 @@ function handleActionPress(code) {
         } else if (code === 'KeyE') { clearChargeState(); fireShot(carrier, 'wrist', 0.85); }
         else if (code === 'KeyA') executeDeke(carrier);
     } else {
-        if ((code === 'KeyD' || code === 'KeyE') && puck.isPass && puck.lastTeam === 'home' && puck.passTarget) {
+        if ((code === 'KeyD' || code === 'KeyE') && puck.isPass && puck.lastTeam === myTeam && puck.passTarget && !puck.passTarget.inBox) {
             puck.passTarget.oneTimerQueued = 0.8; return;
         }
         if (code === 'KeyS') switchToNearestDefender();
@@ -7153,7 +7239,8 @@ function handleActionRelease(code) {
         return;
     }
     if (gameState !== 'PLAY') { clearChargeState(); return; }
-    const carrier = getHomePuckCarrier() || ((puck.owner && puck.owner.team === 'home' && puck.owner.role === 'G') ? puck.owner : null);
+    const myTeam = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+    const carrier = getHomePuckCarrier() || ((puck.owner && puck.owner.team === myTeam && puck.owner.role === 'G') ? puck.owner : null);
     if (code === 'KeyS' && chargingPass) {
         const ratio = Math.max(0.18, Math.min(1.0, passCharge));
         chargingPass = false; passCharge = 0;
@@ -7605,17 +7692,18 @@ function updateGoalie(g, dt) {
         return;
     }
     const isHome = g.team === 'home';
+    const gHumanTeam = teamHasHuman(g.team);
     const baseY = isHome ? RINK.GL_BOT - 16 : RINK.GL_TOP + 16;
     const diff = DIFFS[currentDifficulty];
-    const maxSlide = isHome ? 32 : 30;
+    const maxSlide = gHumanTeam ? 32 : 30;
     if (g.gReactDelay > 0) g.gReactDelay = Math.max(0, g.gReactDelay - dt);
     else g.gTargetX = puck.x;
 
     const tx = Math.max(RINK.CX - maxSlide, Math.min(RINK.CX + maxSlide, g.gTargetX));
     const ty = baseY + (Math.abs(puck.y - baseY) < 250 ? (isHome ? -8 : 8) : 0);
-    const maxSpd = isHome ? 215 : diff.gSpd;
-    const acc = isHome ? 880 : diff.gAcc;
-    const desiredVx = Math.max(-maxSpd, Math.min(maxSpd, (tx - g.x) * (isHome ? 6.4 : 4.6)));
+    const maxSpd = gHumanTeam ? 215 : diff.gSpd;
+    const acc = gHumanTeam ? 880 : diff.gAcc;
+    const desiredVx = Math.max(-maxSpd, Math.min(maxSpd, (tx - g.x) * (gHumanTeam ? 6.4 : 4.6)));
     const dv = desiredVx - g.vx;
     const maxStep = acc * dt;
     if (Math.abs(dv) <= maxStep) g.vx = desiredVx;
@@ -7627,8 +7715,10 @@ function updateGoalie(g, dt) {
 
 function updateAI(p, dt) {
     const isHome = p.team === 'home', diff = DIFFS[currentDifficulty];
-    const maxSpd = (isHome ? 196 : diff.aiSpd) * (p.isKid ? 1.04 : (p.isDog ? 1.08 : 1.0));
-    const accel = isHome ? 640 : diff.aiAcc;
+    const hasHuman = teamHasHuman(p.team);
+    const oppHasHuman = teamHasHuman(isHome ? 'away' : 'home');
+    const maxSpd = (hasHuman ? 196 : diff.aiSpd) * (p.isKid ? 1.04 : (p.isDog ? 1.08 : 1.0));
+    const accel = hasHuman ? 640 : diff.aiAcc;
     let tx = RINK.CX, ty = RINK.CY;
 
     if (puck.owner === p) {
@@ -7667,33 +7757,33 @@ function updateAI(p, dt) {
             }
         }
     } else {
-        const mates = players.filter(m => m.team === p.team && m.role !== 'G');
+        const mates = players.filter(m => m.team === p.team && m.role !== 'G' && !m.inBox);
         mates.sort((a, b) => Math.hypot(a.x - puck.x, a.y - puck.y) - Math.hypot(b.x - puck.x, b.y - puck.y));
         const rank = mates.findIndex(m => m.id === p.id);
-        const homeCarrier = (!isHome && puck.owner && puck.owner.team === 'home' && puck.owner.role !== 'G') ? puck.owner : null;
+        const humanCarrier = (!hasHuman && oppHasHuman && puck.owner && puck.owner.team !== p.team && puck.owner.role !== 'G') ? puck.owner : null;
         const isHighDiff = (currentDifficulty === 'hard' || currentDifficulty === 'expert');
-        const soloFactor = homeCarrier ? Math.max(0, Math.min(isHighDiff ? 2.2 : 1.6, (puck.soloTime - (isHighDiff ? 0.70 : 1.15)) * (isHighDiff ? 1.15 : 0.85))) : 0;
-        const chaseCount = (!isHome && soloFactor > (isHighDiff ? 0.45 : 0.75) && currentDifficulty !== 'beginner' && currentDifficulty !== 'easy') ? 2 : 1;
+        const soloFactor = humanCarrier ? Math.max(0, Math.min(isHighDiff ? 2.2 : 1.6, (puck.soloTime - (isHighDiff ? 0.70 : 1.15)) * (isHighDiff ? 1.15 : 0.85))) : 0;
+        const chaseCount = (!hasHuman && oppHasHuman && soloFactor > (isHighDiff ? 0.45 : 0.75) && currentDifficulty !== 'beginner' && currentDifficulty !== 'easy') ? 2 : 1;
 
         if (rank <= chaseCount) {
-            if (homeCarrier) {
+            if (humanCarrier) {
                 // Gap-control & puck-side angle: intercept between solo skater and goal
-                const goalX = RINK.CX, goalY = RINK.GL_TOP + 26;
-                const toGoalAng = Math.atan2(goalY - homeCarrier.y, goalX - homeCarrier.x);
+                const goalX = RINK.CX, goalY = isHome ? (RINK.GL_BOT - 26) : (RINK.GL_TOP + 26);
+                const toGoalAng = Math.atan2(goalY - humanCarrier.y, goalX - humanCarrier.x);
                 const gap = currentDifficulty === 'beginner' ? 32 : (currentDifficulty === 'easy' ? 24 : 17);
                 const lead = currentDifficulty === 'beginner' ? 0.10 : (currentDifficulty === 'easy' ? 0.14 : 0.19);
-                tx = homeCarrier.x + homeCarrier.vx * lead + Math.cos(toGoalAng) * gap;
-                ty = homeCarrier.y + homeCarrier.vy * lead + Math.sin(toGoalAng) * gap;
+                tx = humanCarrier.x + humanCarrier.vx * lead + Math.cos(toGoalAng) * gap;
+                ty = humanCarrier.y + humanCarrier.vy * lead + Math.sin(toGoalAng) * gap;
 
                 if (p.cooldown <= 0) {
-                    const distCarrier = Math.hypot(homeCarrier.x - p.x, homeCarrier.y - p.y);
+                    const distCarrier = Math.hypot(humanCarrier.x - p.x, humanCarrier.y - p.y);
                     const tip = getPlayerStickTip(p);
                     const distPuck = Math.hypot(tip.x - puck.x, tip.y - puck.y);
 
                     // 1) Active poke-check / stick-lift steal when close to puck (extra sharp on hard & expert!)
                     const pokeRange = currentDifficulty === 'beginner' ? 22 : (currentDifficulty === 'easy' ? 26 : (currentDifficulty === 'medium' ? 30 : (currentDifficulty === 'hard' ? 35 : 38)));
                     const pokeRate = (currentDifficulty === 'beginner' ? 0.35 : (currentDifficulty === 'easy' ? 1.35 : (currentDifficulty === 'medium' ? 2.55 : (currentDifficulty === 'hard' ? 4.55 : 5.80)))) * (1 + soloFactor * (isHighDiff ? 1.15 : 0.90));
-                    if ((distPuck < pokeRange || distCarrier < (isHighDiff ? 37 : 33)) && homeCarrier.puckProtect <= 0 && homeCarrier.dekeEvade <= 0) {
+                    if ((distPuck < pokeRange || distCarrier < (isHighDiff ? 37 : 33)) && humanCarrier.puckProtect <= 0 && humanCarrier.dekeEvade <= 0) {
                         if (Math.random() < dt * pokeRate) {
                             p.angle = Math.atan2(puck.y - p.y, puck.x - p.x);
                             p.faceoffSwing = 0.22;
@@ -7704,17 +7794,17 @@ function updateAI(p, dt) {
                                 puck.owner = p; puck.z = 0; puck.vz = 0; puck.soloTime = 0;
                                 puck.isPass = false; puck.passTarget = null; puck.lastTeam = p.team;
                                 p.puckProtect = 0.32;
-                                homeCarrier.cooldown = 0.34;
-                                breakHomePassChain();
+                                humanCarrier.cooldown = 0.34;
+                                if (humanCarrier.team === 'home') breakHomePassChain();
                                 recordTouch(p);
-                            } else if (!isHome && penaltiesEnabled && Math.hypot(homeCarrier.vx, homeCarrier.vy) > 95 && Math.random() < 0.14) {
-                                const tang = Math.atan2(homeCarrier.y - p.y, homeCarrier.x - p.x);
-                                triggerKnockdown(homeCarrier, Math.cos(tang), Math.sin(tang));
+                            } else if (!hasHuman && penaltiesEnabled && Math.hypot(humanCarrier.vx, humanCarrier.vy) > 95 && Math.random() < 0.14) {
+                                const tang = Math.atan2(humanCarrier.y - p.y, humanCarrier.x - p.x);
+                                triggerKnockdown(humanCarrier, Math.cos(tang), Math.sin(tang));
                                 callPenalty(p.team, p, Math.random() < 0.65 ? 'TRIPPING' : 'SLASHING', false);
                             } else {
                                 puck.owner = null; puck.z = 0; puck.vz = 0; puck.soloTime = 0;
-                                homeCarrier.cooldown = 0.32;
-                                breakHomePassChain();
+                                humanCarrier.cooldown = 0.32;
+                                if (humanCarrier.team === 'home') breakHomePassChain();
                                 puck.vx = Math.cos(p.angle) * 210; puck.vy = Math.sin(p.angle) * 210;
                             }
                             return;
@@ -7725,7 +7815,7 @@ function updateAI(p, dt) {
                     const checkRange = currentDifficulty === 'expert' ? 50 : (currentDifficulty === 'hard' ? 48 : (currentDifficulty === 'medium' ? 46 : 42));
                     const checkRate = diff.aiCheck * (1 + soloFactor * 1.1);
                     if (distCarrier < checkRange && Math.random() < dt * checkRate) {
-                        const lungeAng = Math.atan2(homeCarrier.y - p.y, homeCarrier.x - p.x);
+                        const lungeAng = Math.atan2(humanCarrier.y - p.y, humanCarrier.x - p.x);
                         p.angle = lungeAng;
                         p.lunge = 0.25;
                         p.cooldown = currentDifficulty === 'expert' ? 0.45 : (currentDifficulty === 'hard' ? 0.50 : 0.55);
@@ -7743,7 +7833,7 @@ function updateAI(p, dt) {
             ty = puck.y * 0.48 + homeY * 0.52;
         }
     }
-    if (p.openRun > 0) { tx = p.x < RINK.CX ? RINK.CX - 165 : RINK.CX + 165; ty = RINK.GL_TOP + 115; }
+    if (p.openRun > 0) { tx = p.x < RINK.CX ? RINK.CX - 165 : RINK.CX + 165; ty = isHome ? (RINK.GL_TOP + 115) : (RINK.GL_BOT - 115); }
 
     const dx = tx - p.x, dy = ty - p.y, dist = Math.hypot(dx, dy);
     if (dist > 8 && p.lunge <= 0) { p.vx += (dx / dist) * accel * dt; p.vy += (dy / dist) * accel * dt; p.angle = Math.atan2(dy, dx); }
@@ -8418,7 +8508,8 @@ function update(dt) {
                 if (p.celTimer <= 0) p.celType = null;
             }
             if (p.inBox || p.pulled) return;
-            if (goalScoringTeam === 'home' && idx === controlledIdx && p.role !== 'G') {
+            const myTeamGoal = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+            if (goalScoringTeam === myTeamGoal && idx === controlledIdx && p.role !== 'G') {
                 const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
                 const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
                 const maxS = (p.burst > 0 ? 250 : 232) * (p.isKid ? 1.04 : (p.isDog ? 1.08 : 1.0));
@@ -8465,7 +8556,8 @@ function update(dt) {
             keepInsideRink(p, p.radius + 8);
             keepPlayerOutsideCage(p);
         });
-        const focusP = (goalScoringTeam === 'home' && players[controlledIdx]) ? players[controlledIdx] : puck;
+        const myTeamGoalCam = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+        const focusP = (goalScoringTeam === myTeamGoalCam && players[controlledIdx]) ? players[controlledIdx] : puck;
         cameraX += (focusP.x - cameraX) * Math.min(1, dt * 5.0);
         cameraY += (Math.max(200, Math.min(RINK.H - 200, focusP.y)) - cameraY) * Math.min(1, dt * 5.0);
         if (stateTimer <= 0) { document.getElementById('goal-banner').classList.add('hidden'); startFaceoff(FO_DOTS.CENTER); }
@@ -8496,7 +8588,8 @@ function update(dt) {
     }
     updateHUD();
 
-    const activeCarrier = (puck.owner && puck.owner.team === 'home') ? puck.owner : null;
+    const myTeamPlay = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
+    const activeCarrier = (puck.owner && puck.owner.team === myTeamPlay) ? puck.owner : null;
     if (!activeCarrier) { if (chargingPass || chargingShot) clearChargeState(); }
     else {
         if (chargingPass) passCharge = Math.min(1.0, passCharge + dt / 0.65);
@@ -8504,7 +8597,7 @@ function update(dt) {
     }
 
     if (holdingGoalie) {
-        const isChargingGoaliePass = (holdingGoalie.team === 'home' && chargingPass && puck.owner === holdingGoalie);
+        const isChargingGoaliePass = (holdingGoalie.team === myTeamPlay && chargingPass && puck.owner === holdingGoalie);
         if (!isChargingGoaliePass) goalieHoldTimer -= dt;
         if (goalieHoldTimer <= 0) {
             const g = holdingGoalie; holdingGoalie = null;
@@ -8669,13 +8762,15 @@ function update(dt) {
     }
 
     puck.prevX = puck.x; puck.prevY = puck.y;
+    if (puck.owner && puck.owner.inBox) puck.owner = null;
+    if (puck.passTarget && puck.passTarget.inBox) { puck.passTarget = null; puck.isPass = false; }
     if (puck.owner) {
         lastPuckOwnerId = puck.owner.id; lastPuckOwnerTime = matchElapsed;
         if (delayedPenalty) {
             if (puck.owner.team === delayedPenalty.team) { executeDelayedPenalty(); return; }
             else if (!pulledGoalieState.active) { pullGoalieForDelayedPenalty(puck.owner.team); }
         }
-        if (puck.owner.team === 'home' && puck.owner.role !== 'G') puck.soloTime += dt;
+        if (teamHasHuman(puck.owner.team) && puck.owner.role !== 'G') puck.soloTime += dt;
         else puck.soloTime = 0;
         const tip = getPlayerStickTip(puck.owner);
         let px = tip.x, py = tip.y;
@@ -8749,9 +8844,10 @@ function update(dt) {
                 const isHighDiff = (currentDifficulty === 'hard' || currentDifficulty === 'expert');
                 const isMovingLat = Math.abs(p.vx) > 35 || p.gReactDelay > 0;
                 const isCross = currentShotIsCrossOT;
-                const hitRadius = p.radius + puck.r + (isCross ? 1.5 : (isHighDiff ? 7.0 : (p.team === 'home' ? 7.5 : 5.5)));
+                const hitRadius = p.radius + puck.r + (isCross ? 1.5 : (isHighDiff ? 7.0 : (teamHasHuman(p.team) ? 7.5 : 5.5)));
                 if (dist < hitRadius) {
                     let saveChance = 0.5;
+                    const pHumanTeam = teamHasHuman(p.team);
                     if (isHighDiff) {
                         // Samma regler för båda målvakterna på SVÅR & EXPERT:
                         // Lösa/raka skott rakt på målvakten räddas nästan alltid, medan sidledsförflyttning öppnar målet!
@@ -8761,7 +8857,7 @@ function update(dt) {
                         const crossPen = isCross ? 0.30 : 0;
                         const hardShotPen = pSpd > 760 ? 0.07 : 0;
                         saveChance = Math.max(0.10, baseSet - movingPen - crossPen - hardShotPen);
-                    } else if (p.team === 'home') {
+                    } else if (pHumanTeam) {
                         const homeBase = currentDifficulty === 'medium' ? 0.90 : 0.93;
                         const movingPen = isMovingLat ? 0.18 : 0;
                         saveChance = Math.max(0.42, homeBase - (pSpd > 680 ? 0.05 : 0) - movingPen);
@@ -8810,9 +8906,7 @@ function update(dt) {
                         if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('save');
                     } else {
                         puck.owner = p; puck.z = 0; puck.vz = 0; holdingGoalie = p;
-                        const awayHasHuman = (typeof mp !== 'undefined' && mp.active && Object.entries(mp.members || {}).some(([id, m]) => m && m.team === 'away' && (id === mp.uid || mp.isRemoteActive(id))));
-                        const awayFreeze = (p.team === 'away' && (awayHasHuman || Math.random() < 0.45));
-                        p.willFreeze = (p.team === 'home') || awayFreeze;
+                        p.willFreeze = teamHasHuman(p.team) || Math.random() < 0.45;
                         goalieHoldTimer = p.willFreeze ? 2.5 : 0.65;
                         if (touchHistory.length && touchHistory[touchHistory.length - 1].team !== p.team) touchHistory = [];
                         sound.playSave();
@@ -8837,8 +8931,9 @@ function update(dt) {
             if (puck.z > 9 && !isTarget && !isFriendlyPass) continue;
             const grabR = isTarget ? 54 : (isFriendlyPass ? 34 : 20);
             if (dist < grabR && pSpd < 1050) {
-                const wasHomePass = puck.isPass && puck.lastTeam === 'home' && p.team === 'home';
-                if (wasHomePass) { p.stamina = 1.0; p.staminaLock = false; }
+                const wasHumanPass = puck.isPass && puck.lastTeam === p.team && teamHasHuman(p.team);
+                const wasHomePass = wasHumanPass && p.team === 'home';
+                if (wasHumanPass) { p.stamina = 1.0; p.staminaLock = false; }
                 if (wasHomePass && pendingPassInFlight) {
                     homePassChain++;
                     pendingPassInFlight = false;
@@ -8857,14 +8952,14 @@ function update(dt) {
                         if (soloUid === mp.uid) controlledIdx = i;
                     }
                 }
-                if (p.team === 'home') {
+                if (p.team === myTeamPlay) {
                     if (!(typeof mp !== 'undefined' && mp.active && mp.isLocalLocked())) controlledIdx = i;
                     sound.playPickup();
-                    if (p.oneTimerQueued > 0 || (wasHomePass && (keys['KeyD'] || keys['KeyE']))) {
-                        p.oneTimerQueued = 0;
-                        fireShot(p, 'slap', 1.0);
-                        break;
-                    }
+                }
+                if (teamHasHuman(p.team) && (p.oneTimerQueued > 0 || (wasHumanPass && p.team === myTeamPlay && (keys['KeyD'] || keys['KeyE'])))) {
+                    p.oneTimerQueued = 0;
+                    fireShot(p, 'slap', 1.0);
+                    break;
                 }
                 break;
             }
@@ -9392,148 +9487,74 @@ function drawGoalCageAndLamp(isTop, bulgeOverride = null, lampOverride = null) {
     const dir = isTop ? -1 : 1;
     const backY = gy + dir * depth;
     const cornerR = 14;
-    // Synced clean 3/4 camera perspective for BOTH goals (no double top arches on top goal!):
-    // Goal line = gy (red line on ice), Crossbar = crossY (front top bar), Back arch = backY (outer red rim)
-    const postH = isTop ? 10 : 8;
-    const crossY = isTop ? (gy - postH) : (gy + postH);
-    const topBackY = isTop ? backY : (backY - 5);
 
     ctx.save();
-    // Helper: Open U-shaped bottom ice footprint (NEVER draws across the front red goal line!)
-    const traceOpenBaseU = (pad = 0) => {
+    const traceGoalU = () => {
         ctx.beginPath();
-        ctx.moveTo(RINK.CX - halfW + pad, gy);
-        ctx.lineTo(RINK.CX - halfW + pad, backY - dir * cornerR);
-        ctx.quadraticCurveTo(RINK.CX - halfW + pad, backY - dir * pad, RINK.CX - halfW + cornerR, backY - dir * pad);
-        ctx.lineTo(RINK.CX + halfW - cornerR, backY - dir * pad);
-        ctx.quadraticCurveTo(RINK.CX + halfW - pad, backY - dir * pad, RINK.CX + halfW - pad, backY - dir * cornerR);
-        ctx.lineTo(RINK.CX + halfW - pad, gy);
-    };
-    const traceClosedFootprint = () => {
-        traceOpenBaseU(0);
-        ctx.closePath();
-    };
-    const traceNetVolume = () => {
-        ctx.beginPath();
-        if (isTop) {
-            ctx.moveTo(RINK.CX - halfW, gy);
-            ctx.lineTo(RINK.CX - halfW, topBackY + cornerR);
-            ctx.quadraticCurveTo(RINK.CX - halfW, topBackY, RINK.CX - halfW + cornerR, topBackY);
-            ctx.lineTo(RINK.CX + halfW - cornerR, topBackY);
-            ctx.quadraticCurveTo(RINK.CX + halfW, topBackY, RINK.CX + halfW, topBackY + cornerR);
-            ctx.lineTo(RINK.CX + halfW, gy);
-            ctx.closePath();
-        } else {
-            ctx.moveTo(RINK.CX - halfW, crossY);
-            ctx.lineTo(RINK.CX - halfW, backY - cornerR);
-            ctx.quadraticCurveTo(RINK.CX - halfW, backY, RINK.CX - halfW + cornerR, backY);
-            ctx.lineTo(RINK.CX + halfW - cornerR, backY);
-            ctx.quadraticCurveTo(RINK.CX + halfW, backY, RINK.CX + halfW, backY - cornerR);
-            ctx.lineTo(RINK.CX + halfW, crossY);
-            ctx.closePath();
-        }
+        ctx.moveTo(RINK.CX - halfW, gy);
+        ctx.lineTo(RINK.CX - halfW, backY - dir * cornerR);
+        ctx.quadraticCurveTo(RINK.CX - halfW, backY, RINK.CX - halfW + cornerR, backY);
+        ctx.lineTo(RINK.CX + halfW - cornerR, backY);
+        ctx.quadraticCurveTo(RINK.CX + halfW, backY, RINK.CX + halfW, backY - dir * cornerR);
+        ctx.lineTo(RINK.CX + halfW, gy);
     };
 
-    // 1. Soft drop shadow inside/under the goal net on the ice
-    traceClosedFootprint();
+    // 1. Flat 2D top-down net volume & white grid inside the cage
+    ctx.save();
+    traceGoalU();
+    ctx.closePath();
     ctx.fillStyle = 'rgba(15, 42, 74, 0.16)';
     ctx.fill();
+    ctx.clip();
 
-    // 2. Unobstructed crisp RED GOAL LINE directly between the two goal posts!
-    ctx.strokeStyle = '#e05368';
+    const yMin = Math.min(gy, backY);
+    const yMax = Math.max(gy, backY);
+    const netGrad = ctx.createLinearGradient(0, gy, 0, backY);
+    netGrad.addColorStop(0, 'rgba(30, 41, 59, 0.12)');
+    netGrad.addColorStop(1, 'rgba(15, 23, 42, 0.26)');
+    ctx.fillStyle = netGrad;
+    ctx.fillRect(RINK.CX - halfW - 2, yMin - 2, halfW * 2 + 4, (yMax - yMin) + 4);
+
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.88)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    for (let x = RINK.CX - halfW + 5; x < RINK.CX + halfW; x += 6) {
+        ctx.moveTo(x, yMin);
+        ctx.lineTo(x, yMax);
+    }
+    for (let y = yMin + 5; y < yMax; y += 6) {
+        ctx.moveTo(RINK.CX - halfW, y);
+        ctx.lineTo(RINK.CX + halfW, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // 2. Red goal line across the front
+    ctx.strokeStyle = '#dc2626';
     ctx.lineWidth = 3.2;
     ctx.beginPath();
     ctx.moveTo(RINK.CX - halfW, gy);
     ctx.lineTo(RINK.CX + halfW, gy);
     ctx.stroke();
 
-    // 3. White padded bottom skirt frame ONLY around back & sides (open at the goal line!)
-    ctx.strokeStyle = '#475569'; ctx.lineWidth = 4.6; ctx.lineCap = 'round';
-    traceOpenBaseU(0); ctx.stroke();
-    ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 2.6;
-    traceOpenBaseU(0); ctx.stroke();
-
-    // 4. Translucent white/slate woven goal netting & red center back spine
-    ctx.save();
-    traceNetVolume();
-    ctx.clip();
-    const yMin = Math.min(gy, backY, crossY, topBackY);
-    const yMax = Math.max(gy, backY, crossY, topBackY);
-    const netGrad = ctx.createLinearGradient(0, gy, 0, backY);
-    netGrad.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
-    netGrad.addColorStop(0.55, 'rgba(226, 232, 240, 0.34)');
-    netGrad.addColorStop(1, 'rgba(148, 163, 184, 0.48)');
-    ctx.fillStyle = netGrad;
-    ctx.fillRect(RINK.CX - halfW - 2, yMin - 2, halfW * 2 + 4, (yMax - yMin) + 4);
-
-    // Red center back spine post inside the net
-    const spineY1 = isTop ? crossY : topBackY;
-    const spineY2 = backY;
-    ctx.strokeStyle = '#c81e3a'; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(RINK.CX, spineY1); ctx.lineTo(RINK.CX, spineY2); ctx.stroke();
-    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.1;
-    ctx.beginPath(); ctx.moveTo(RINK.CX - 1, spineY1); ctx.lineTo(RINK.CX - 1, spineY2); ctx.stroke();
-
-    // Crisp woven twine mesh
-    ctx.strokeStyle = 'rgba(51, 65, 85, 0.40)'; ctx.lineWidth = 1.05;
-    ctx.beginPath();
-    for (let x = RINK.CX - halfW + 4; x < RINK.CX + halfW; x += 5) {
-        ctx.moveTo(x, yMin); ctx.lineTo(x, yMax);
-    }
-    for (let y = yMin + 4; y < yMax; y += 5) {
-        ctx.moveTo(RINK.CX - halfW, y); ctx.lineTo(RINK.CX + halfW, y);
-    }
+    // 3. Single rounded red U-frame around the back
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#7f1d1d';
+    ctx.lineWidth = 5.4;
+    traceGoalU();
     ctx.stroke();
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.52)'; ctx.lineWidth = 0.75;
-    ctx.beginPath();
-    for (let x = RINK.CX - halfW + 5; x < RINK.CX + halfW; x += 5) {
-        ctx.moveTo(x, yMin); ctx.lineTo(x, yMax);
-    }
-    ctx.stroke();
-    ctx.restore();
-
-    // 5. Red steel TOP BACK ARCH (elevated roof of cage)
-    const traceTopArch = () => {
-        ctx.beginPath();
-        ctx.moveTo(RINK.CX - halfW, crossY);
-        ctx.lineTo(RINK.CX - halfW, topBackY - dir * cornerR);
-        ctx.quadraticCurveTo(RINK.CX - halfW, topBackY, RINK.CX - halfW + cornerR, topBackY);
-        ctx.lineTo(RINK.CX + halfW - cornerR, topBackY);
-        ctx.quadraticCurveTo(RINK.CX + halfW, topBackY, RINK.CX + halfW, topBackY - dir * cornerR);
-        ctx.lineTo(RINK.CX + halfW, crossY);
-    };
-    ctx.strokeStyle = '#2b0a12'; ctx.lineWidth = 5.6; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    traceTopArch(); ctx.stroke();
-    ctx.strokeStyle = '#dc2626'; ctx.lineWidth = 3.4;
-    traceTopArch(); ctx.stroke();
-    ctx.strokeStyle = '#fca5a5'; ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    ctx.moveTo(RINK.CX - halfW + cornerR, topBackY - 0.8);
-    ctx.lineTo(RINK.CX + halfW - cornerR, topBackY - 0.8);
+    ctx.strokeStyle = '#dc2626';
+    ctx.lineWidth = 3.4;
+    traceGoalU();
     ctx.stroke();
 
-    // 6. Front 3D Red Steel GOAL POSTS (rising from goal line gy to crossbar crossY) & CROSSBAR
-    const tracePostsAndCrossbar = () => {
-        ctx.beginPath();
-        ctx.moveTo(RINK.CX - halfW, gy);
-        ctx.lineTo(RINK.CX - halfW, crossY);
-        ctx.lineTo(RINK.CX + halfW, crossY);
-        ctx.lineTo(RINK.CX + halfW, gy);
-    };
-    ctx.strokeStyle = '#2b0a12'; ctx.lineWidth = 6.2; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    tracePostsAndCrossbar(); ctx.stroke();
-    ctx.strokeStyle = '#ef4444'; ctx.lineWidth = 3.8;
-    tracePostsAndCrossbar(); ctx.stroke();
-    // Bright glossy highlight along top edge of crossbar & posts
-    ctx.strokeStyle = '#fecaca'; ctx.lineWidth = 1.4;
-    ctx.beginPath();
-    ctx.moveTo(RINK.CX - halfW + 1, crossY - 1.0);
-    ctx.lineTo(RINK.CX + halfW - 1, crossY - 1.0);
-    ctx.stroke();
-    // Base anchor dots right on the goal line
+    // 4. Red goal post dots on the goal line
     [RINK.CX - halfW, RINK.CX + halfW].forEach(px => {
-        ctx.fillStyle = '#991b1b';
-        ctx.beginPath(); ctx.arc(px, gy, 2.2, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#7f1d1d';
+        ctx.beginPath(); ctx.arc(px, gy, 4.4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath(); ctx.arc(px, gy, 3.2, 0, Math.PI * 2); ctx.fill();
     });
 
     // Mållampan placerad MELLAN den gula sargkanten och publiken (utanför isen!)
@@ -10694,6 +10715,8 @@ function beginMatch() {
     document.body.classList.remove('on-start-screen');
     document.body.classList.remove('on-menu-overlay');
     period = 1; timeLeft = PERIOD_LEN;
+    lastPassByTeam = { home: { stamp: -10, targetId: null, cross: false }, away: { stamp: -10, targetId: null, cross: false } };
+    if (typeof mp !== 'undefined' && mp.hideClientPauseBlocked) mp.hideClientPauseBlocked();
     brokenPanels = {}; glassShards = []; glassBursts = []; replayFrames = [];
     iceHats = []; matchPlayerGoals = {}; matchGoalsLog = []; zamboni.active = false; periodEndDelayTimer = 0;
     introCam = { active: true, t: 0, dur: 3.9 };
@@ -10721,6 +10744,10 @@ function beginMatch() {
 }
 
 function pauseGame() {
+    if (typeof mp !== 'undefined' && mp.active && !mp.isHost) {
+        mp.showClientPauseBlocked();
+        return;
+    }
     if (gameState !== 'PLAY' && gameState !== 'FACEOFF' && gameState !== 'GOAL' && gameState !== 'SKILLS' && gameState !== 'SHOOTOUT') return;
     clearChargeState();
     document.body.classList.add('on-menu-overlay');
@@ -10867,6 +10894,7 @@ function quitToMenu() {
     document.getElementById('skills-result-screen').classList.add('hidden');
     document.getElementById('hs-popup-modal').classList.add('hidden');
     resetPenalties();
+    if (typeof mp !== 'undefined' && mp.hideClientPauseBlocked) mp.hideClientPauseBlocked();
     document.getElementById('pause-btn').classList.remove('pause-active');
     document.getElementById('pause-btn').textContent = 'PAUS [P]';
     updateStartScreenModeUI();
@@ -11905,6 +11933,38 @@ const mp = {
     awayFaceoffBonus: 0,
     homeFaceoffBonus: 0,
     lastAudioScore: { home: 0, away: 0 },
+    pauseBlockTimer: null,
+    rtcPeers: {},
+    rtcConfig: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] },
+    rtcSignalBusy: false,
+    lastRtcSyncAt: 0,
+    lastRestStateSentAt: 0,
+    lastRecvSeq: 0,
+    lastPuckSnapSeq: 0,
+    lastPuckSnapAt: 0,
+    localInputSeq: 0,
+    remoteInputAcks: {},
+    pendingInputs: [],
+    lastPredIdx: -1,
+    lastActionAt: 0,
+
+    showClientPauseBlocked() {
+        const el = document.getElementById('mp-pause-block-msg');
+        if (!el) return;
+        el.textContent = 'DET GÅR INTE ATT PAUSA NÄR DU HAR JOINAT ETT RUM';
+        el.classList.remove('hidden');
+        if (this.pauseBlockTimer) clearTimeout(this.pauseBlockTimer);
+        this.pauseBlockTimer = setTimeout(() => {
+            el.classList.add('hidden');
+            this.pauseBlockTimer = null;
+        }, 3200);
+    },
+
+    hideClientPauseBlocked() {
+        if (this.pauseBlockTimer) { clearTimeout(this.pauseBlockTimer); this.pauseBlockTimer = null; }
+        const el = document.getElementById('mp-pause-block-msg');
+        if (el) el.classList.add('hidden');
+    },
 
     pushSfx(type) {
         this.sfxSeq++;
@@ -12135,14 +12195,19 @@ const mp = {
     leaveRoom(goHome = true) {
         if (this.roomCode && this.uid) {
             fetch(this.roomUrl(`members/${this.uid}`), { method: 'DELETE' }).catch(() => {});
+            fetch(this.roomUrl(`rtc/${this.uid}`), { method: 'DELETE' }).catch(() => {});
         }
         this.stopPolling();
+        this.closeAllPeers();
+        this.hideClientPauseBlocked();
         this.active = false;
         this.isHost = false;
         this.roomCode = null;
         this.roomData = null;
         this.members = {};
         this.remoteInputs = {};
+        this.remoteInputAcks = {};
+        this.pendingInputs = [];
         this.playerIdxByUid = {};
         const lob = document.getElementById('mp-lobby-screen'); if (lob) lob.classList.add('hidden');
         const eb = document.getElementById('mp-emoji-bar'); if (eb) eb.classList.add('hidden');
@@ -12172,6 +12237,7 @@ const mp = {
 
     openLobbyUI() {
         gameState = 'MENU';
+        this.hideClientPauseBlocked();
         document.body.classList.remove('on-start-screen');
         document.body.classList.add('on-menu-overlay');
         document.getElementById('start-screen').classList.add('hidden');
@@ -12281,6 +12347,11 @@ const mp = {
         if (!this.canSendEmoji()) return;
         const payload = { emoji, ts: Date.now(), name: this.name };
         this.emojis[this.uid] = payload;
+        if (this.isHost) {
+            this.broadcastRtc({ t: 'emo', u: this.uid, d: payload });
+        } else {
+            this.sendToHostRtc({ t: 'emo', u: this.uid, d: payload });
+        }
         this.patchRoom(`emojis/${this.uid}`, payload);
         if (typeof fbTracker !== 'undefined') fbTracker.incEmoji(emoji);
         if (gameState === 'MENU') this.renderLobby();
@@ -12316,6 +12387,7 @@ const mp = {
     },
 
     startClientMatch() {
+        this.hideClientPauseBlocked();
         document.getElementById('mp-lobby-screen').classList.add('hidden');
         document.getElementById('modal-screen').classList.add('hidden'); const _pe=document.getElementById('period-end-modal'); if(_pe)_pe.classList.add('hidden'); const _mr=document.getElementById('match-result-overlay'); if(_mr)_mr.classList.add('hidden');
         this.syncEmojiBarVisibility();
@@ -12323,6 +12395,12 @@ const mp = {
         document.body.classList.remove('on-start-screen');
         activeMode = 'mp';
         this.stateBuffer = [];
+        this.pendingInputs = [];
+        this.lastRecvSeq = 0;
+        this.lastPuckSnapSeq = 0;
+        this.lastPuckSnapAt = 0;
+        this.lastStateRecvAt = 0;
+        this.lastPredIdx = -1;
         this.lastAudioScore = { home: 0, away: 0 };
         this.lastSfxSeen = 0;
         zamboni.active = false;
@@ -12339,6 +12417,270 @@ const mp = {
     returnToLobby() {
         if (this.isHost) this.patchRoom('', { status: 'lobby' });
         this.openLobbyUI();
+    },
+
+    closePeer(uid) {
+        const peer = this.rtcPeers[uid];
+        if (!peer) return;
+        try { if (peer.dc) peer.dc.close(); } catch (e) {}
+        try { if (peer.pc) peer.pc.close(); } catch (e) {}
+        delete this.rtcPeers[uid];
+    },
+
+    closeAllPeers() {
+        Object.keys(this.rtcPeers).forEach(uid => this.closePeer(uid));
+        this.rtcPeers = {};
+        this.rtcSignalBusy = false;
+    },
+
+    hasRtcOpenForClient() {
+        if (this.isHost) return false;
+        for (const peer of Object.values(this.rtcPeers)) {
+            if (peer && peer.dc && peer.dc.readyState === 'open') return true;
+        }
+        return false;
+    },
+
+    allRemoteMembersHaveOpenRtc() {
+        const now = Date.now();
+        const remotes = Object.entries(this.members || {}).filter(([id, m]) => id !== this.uid && m && (now - (m.lastSeen || 0)) < 30000);
+        if (!remotes.length) return true;
+        return remotes.every(([id]) => {
+            const peer = this.rtcPeers[id];
+            return !!(peer && peer.dc && peer.dc.readyState === 'open');
+        });
+    },
+
+    broadcastRtc(obj) {
+        let raw = null;
+        for (const peer of Object.values(this.rtcPeers)) {
+            if (peer && peer.dc && peer.dc.readyState === 'open') {
+                if (raw === null) raw = JSON.stringify(obj);
+                try { peer.dc.send(raw); } catch (e) {}
+            }
+        }
+    },
+
+    sendToHostRtc(obj) {
+        for (const peer of Object.values(this.rtcPeers)) {
+            if (peer && peer.dc && peer.dc.readyState === 'open') {
+                try { peer.dc.send(JSON.stringify(obj)); return true; } catch (e) {}
+            }
+        }
+        return false;
+    },
+
+    flushIceQueue(peer) {
+        if (!peer || !peer.pc || !peer.pc.remoteDescription) return;
+        while (peer.iceQueue.length) {
+            const c = peer.iceQueue.shift();
+            peer.pc.addIceCandidate(new RTCIceCandidate(c)).catch(() => {});
+        }
+    },
+
+    onStateSnapshot(st) {
+        if (!st) return;
+        if (st.seq && st.seq <= this.lastRecvSeq && (this.lastRecvSeq - st.seq) < 1000) return;
+        this.lastRecvSeq = st.seq || this.lastRecvSeq;
+        this.latestState = st;
+        const nowPerf = performance.now();
+        this.lastStateRecvAt = nowPerf;
+        this.lastPuckSnapSeq = st.seq || this.lastPuckSnapSeq;
+        this.lastPuckSnapAt = nowPerf;
+        this.stateBuffer.push({ recvAt: nowPerf, st });
+        if (this.stateBuffer.length > 8) this.stateBuffer.shift();
+
+        if (st.map && st.map[this.uid] !== undefined) {
+            const newIdx = st.map[this.uid];
+            if (newIdx !== this.lastPredIdx) {
+                this.pendingInputs = [];
+                this.lastPredIdx = newIdx;
+            }
+        }
+        if (this.pendingAct && st.actAcks && st.actAcks[this.uid] >= this.actSeq) {
+            this.pendingAct = '';
+        }
+
+        // Reconcile client-side predicted player against authoritative server state
+        if (gameState === 'PLAY' && st.gs === 'PLAY') {
+            const myIdx = (st.map && st.map[this.uid] !== undefined) ? st.map[this.uid] : controlledIdx;
+            const myP = players[myIdx];
+            const srvArr = st.pl && st.pl[myIdx];
+            if (myP && srvArr && !srvArr[6] && srvArr[3] <= 0 && myP.role !== 'G') {
+                const ackSeq = (st.acks && st.acks[this.uid]) || 0;
+                this.pendingInputs = this.pendingInputs.filter(inp => inp.seq > ackSeq);
+                const sim = {
+                    x: srvArr[0], y: srvArr[1], vx: srvArr[12] || 0, vy: srvArr[13] || 0,
+                    angle: srvArr[2], prevAngle: srvArr[2], turnWindow: 0,
+                    radius: myP.radius, role: myP.role,
+                    stamina: myP.stamina ?? 1.0, staminaLock: !!myP.staminaLock,
+                    sprinting: !!myP.sprinting, sprintKick: myP.sprintKick || 0,
+                    burst: myP.burst || 0, isKid: myP.isKid, isDog: myP.isDog,
+                    onFireTimer: myP.onFireTimer || 0, stride: myP.stride || 0,
+                    shotCharging: !!myP.shotCharging
+                };
+                for (let i = 0; i < this.pendingInputs.length; i++) {
+                    const pi = this.pendingInputs[i];
+                    this.stepSkaterPhysics(sim, pi.ix, pi.iy, pi.sp, pi.dt);
+                }
+                const err = Math.hypot(sim.x - myP.x, sim.y - myP.y);
+                if (err > 110) {
+                    myP.x = sim.x; myP.y = sim.y; myP.vx = sim.vx; myP.vy = sim.vy;
+                } else if (err > 2.5) {
+                    const blend = Math.min(0.35, err / 85);
+                    myP.x += (sim.x - myP.x) * blend;
+                    myP.y += (sim.y - myP.y) * blend;
+                    if (err > 26) {
+                        myP.vx += (sim.vx - myP.vx) * 0.25;
+                        myP.vy += (sim.vy - myP.vy) * 0.25;
+                    }
+                }
+            }
+        }
+    },
+
+    onClientDataMessage(raw) {
+        try {
+            const msg = JSON.parse(raw);
+            if (!msg) return;
+            if (msg.t === 'st' && msg.d) {
+                this.onStateSnapshot(msg.d);
+            } else if (msg.t === 'emo' && msg.u && msg.d) {
+                this.emojis[msg.u] = { ...msg.d, ts: Date.now() };
+            }
+        } catch (e) {}
+    },
+
+    async syncHostRtcPeers() {
+        if (typeof RTCPeerConnection === 'undefined' || !this.active || !this.isHost || !this.roomCode) return;
+        if (this.rtcSignalBusy) return;
+        this.rtcSignalBusy = true;
+        try {
+            const now = Date.now();
+            const activeIds = new Set(
+                Object.entries(this.members || {})
+                    .filter(([id, m]) => id !== this.uid && m && (now - (m.lastSeen || 0)) < 45000)
+                    .map(([id]) => id)
+            );
+            for (const uid of Object.keys(this.rtcPeers)) {
+                if (!activeIds.has(uid)) this.closePeer(uid);
+            }
+            for (const uid of activeIds) {
+                let peer = this.rtcPeers[uid];
+                const broken = peer && peer.pc && (peer.pc.connectionState === 'failed' || peer.pc.connectionState === 'closed' || (peer.pc.iceConnectionState === 'disconnected' && (now - peer.lastAttemptAt) > 9000));
+                if (broken && (now - peer.lastAttemptAt) > 5000) {
+                    this.closePeer(uid);
+                    peer = null;
+                }
+                if (!peer) {
+                    const pc = new RTCPeerConnection(this.rtcConfig);
+                    const dc = pc.createDataChannel('hockey', { ordered: false, maxRetransmits: 0 });
+                    peer = { pc, dc, lastAttemptAt: now, answerApplied: false, iceQueue: [], addedIceKeys: new Set(), sentIceCount: 0 };
+                    this.rtcPeers[uid] = peer;
+
+                    dc.onmessage = ev => {
+                        try {
+                            const msg = JSON.parse(ev.data);
+                            if (!msg) return;
+                            if (msg.t === 'inp' && msg.d) {
+                                msg.d.ts = Date.now();
+                                this.remoteInputs[uid] = msg.d;
+                            } else if (msg.t === 'emo' && msg.d) {
+                                this.emojis[uid] = { ...msg.d, ts: Date.now() };
+                                this.broadcastRtc({ t: 'emo', u: uid, d: this.emojis[uid] });
+                            }
+                        } catch (e) {}
+                    };
+                    pc.onicecandidate = ev => {
+                        if (ev.candidate && this.roomCode) {
+                            const k = 'c' + (peer.sentIceCount++);
+                            const cand = ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
+                            this.patchRoom(`rtc/${uid}/hostIce`, { [k]: cand });
+                        }
+                    };
+                    const offer = await pc.createOffer();
+                    await pc.setLocalDescription(offer);
+                    await this.putRoom(`rtc/${uid}`, {
+                        offer: { sdp: pc.localDescription.sdp, type: pc.localDescription.type, ts: now },
+                        hostIce: {},
+                        clientIce: {}
+                    });
+                } else if (!peer.answerApplied || (peer.dc && peer.dc.readyState !== 'open')) {
+                    const sig = await this.getRoom(`rtc/${uid}`);
+                    if (sig) {
+                        if (sig.answer && sig.answer.sdp && !peer.answerApplied) {
+                            await peer.pc.setRemoteDescription(new RTCSessionDescription(sig.answer));
+                            peer.answerApplied = true;
+                            this.flushIceQueue(peer);
+                        }
+                        if (sig.clientIce) {
+                            for (const [k, cand] of Object.entries(sig.clientIce)) {
+                                if (!cand || peer.addedIceKeys.has(k)) continue;
+                                peer.addedIceKeys.add(k);
+                                if (peer.pc.remoteDescription) {
+                                    peer.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                                } else {
+                                    peer.iceQueue.push(cand);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (e) {}
+        this.rtcSignalBusy = false;
+    },
+
+    async syncClientRtc() {
+        if (typeof RTCPeerConnection === 'undefined' || !this.active || this.isHost || !this.roomCode) return;
+        if (this.rtcSignalBusy) return;
+        this.rtcSignalBusy = true;
+        try {
+            const sig = await this.getRoom(`rtc/${this.uid}`);
+            if (sig && sig.offer && sig.offer.sdp) {
+                const hostKey = (this.roomData && this.roomData.hostUid) || 'host';
+                let peer = this.rtcPeers[hostKey];
+                if (!peer || peer.offerTs !== sig.offer.ts || (peer.pc && (peer.pc.connectionState === 'failed' || peer.pc.connectionState === 'closed'))) {
+                    this.closePeer(hostKey);
+                    const pc = new RTCPeerConnection(this.rtcConfig);
+                    peer = { pc, dc: null, offerTs: sig.offer.ts, iceQueue: [], addedIceKeys: new Set(), sentIceCount: 0 };
+                    this.rtcPeers[hostKey] = peer;
+                    pc.ondatachannel = ev => {
+                        const dc = ev.channel;
+                        peer.dc = dc;
+                        dc.onmessage = mev => this.onClientDataMessage(mev.data);
+                    };
+                    pc.onicecandidate = ev => {
+                        if (ev.candidate && this.roomCode) {
+                            const k = 'c' + (peer.sentIceCount++);
+                            const cand = ev.candidate.toJSON ? ev.candidate.toJSON() : { candidate: ev.candidate.candidate, sdpMid: ev.candidate.sdpMid, sdpMLineIndex: ev.candidate.sdpMLineIndex };
+                            this.patchRoom(`rtc/${this.uid}/clientIce`, { [k]: cand });
+                        }
+                    };
+                    await pc.setRemoteDescription(new RTCSessionDescription(sig.offer));
+                    this.flushIceQueue(peer);
+                    const answer = await pc.createAnswer();
+                    await pc.setLocalDescription(answer);
+                    await this.putRoom(`rtc/${this.uid}/answer`, {
+                        sdp: pc.localDescription.sdp,
+                        type: pc.localDescription.type,
+                        ts: Date.now()
+                    });
+                }
+                if (sig.hostIce && peer) {
+                    for (const [k, cand] of Object.entries(sig.hostIce)) {
+                        if (!cand || peer.addedIceKeys.has(k)) continue;
+                        peer.addedIceKeys.add(k);
+                        if (peer.pc.remoteDescription) {
+                            peer.pc.addIceCandidate(new RTCIceCandidate(cand)).catch(() => {});
+                        } else {
+                            peer.iceQueue.push(cand);
+                        }
+                    }
+                }
+            }
+        } catch (e) {}
+        this.rtcSignalBusy = false;
     },
 
     startPolling() {
@@ -12365,34 +12707,58 @@ const mp = {
                             }
                             this.renderLobby();
                         }
+                        if (this.isHost) this.syncHostRtcPeers();
+                        else this.syncClientRtc();
                     } else if (this.isHost) {
-                        const [inps, emos, mems] = await Promise.all([
-                            this.getRoom('inputs'), this.getRoom('emojis'), this.getRoom('members')
-                        ]);
-                        if (inps) this.remoteInputs = inps;
-                        if (emos) this.emojis = emos;
-                        if (mems) this.members = mems;
+                        const allP2P = this.allRemoteMembersHaveOpenRtc();
+                        if (!allP2P) {
+                            const [inps, emos, mems] = await Promise.all([
+                                this.getRoom('inputs'), this.getRoom('emojis'), this.getRoom('members')
+                            ]);
+                            if (inps) this.remoteInputs = inps;
+                            if (emos) this.emojis = emos;
+                            if (mems) this.members = mems;
+                            if (now - this.lastRtcSyncAt > 1200) {
+                                this.lastRtcSyncAt = now;
+                                this.syncHostRtcPeers();
+                            }
+                        } else if (now - this.lastRtcSyncAt > 850) {
+                            this.lastRtcSyncAt = now;
+                            const [emos, mems] = await Promise.all([this.getRoom('emojis'), this.getRoom('members')]);
+                            if (emos) this.emojis = emos;
+                            if (mems) this.members = mems;
+                            this.syncHostRtcPeers();
+                        }
                     } else {
-                        const [st, emos, status] = await Promise.all([
-                            this.getRoom('state'), this.getRoom('emojis'), this.getRoom('status')
-                        ]);
-                        if (emos) this.emojis = emos;
-                        if (status === 'lobby') { this.openLobbyUI(); this.pollBusy = false; this.pollTimer = setTimeout(loop, 500); return; }
-                        if (st) {
-                            this.latestState = st;
-                            if (!this.stateBuffer.length || this.stateBuffer[this.stateBuffer.length - 1].seq !== st.seq) {
-                                this.stateBuffer.push({ recvAt: performance.now(), st });
-                                if (this.stateBuffer.length > 6) this.stateBuffer.shift();
+                        const hasRtc = this.hasRtcOpenForClient();
+                        const rtcFresh = hasRtc && (performance.now() - this.lastStateRecvAt) < 1200;
+                        if (rtcFresh) {
+                            if (now - this.lastRtcSyncAt > 650) {
+                                this.lastRtcSyncAt = now;
+                                const [emos, status] = await Promise.all([this.getRoom('emojis'), this.getRoom('status')]);
+                                if (emos) this.emojis = emos;
+                                if (status === 'lobby') { this.openLobbyUI(); this.pollBusy = false; this.pollTimer = setTimeout(loop, 500); return; }
+                            }
+                        } else {
+                            const [st, emos, status] = await Promise.all([
+                                this.getRoom('state'), this.getRoom('emojis'), this.getRoom('status')
+                            ]);
+                            if (emos) this.emojis = emos;
+                            if (status === 'lobby') { this.openLobbyUI(); this.pollBusy = false; this.pollTimer = setTimeout(loop, 500); return; }
+                            if (st) this.onStateSnapshot(st);
+                            if (!hasRtc && (now - this.lastRtcSyncAt) > 1200) {
+                                this.lastRtcSyncAt = now;
+                                this.syncClientRtc();
                             }
                         }
                     }
                 } catch (e) {}
                 this.pollBusy = false;
             }
-            const delay = gameState === 'MENU' ? 600 : 38;
+            const delay = gameState === 'MENU' ? 500 : (this.isHost ? (this.allRemoteMembersHaveOpenRtc() ? 180 : 38) : (this.hasRtcOpenForClient() ? 220 : 38));
             this.pollTimer = setTimeout(loop, delay);
         };
-        this.pollTimer = setTimeout(loop, 120);
+        this.pollTimer = setTimeout(loop, 100);
     },
 
     stopPolling() {
@@ -12434,8 +12800,15 @@ const mp = {
         for (const [uid, pIdx] of Object.entries(this.playerIdxByUid)) {
             if (uid === this.uid || !this.isRemoteActive(uid)) continue;
             const inp = this.remoteInputs[uid];
+            if (inp.inSeq) this.remoteInputAcks[uid] = Math.max(this.remoteInputAcks[uid] || 0, inp.inSeq);
             const p = players[pIdx];
-            if (!p || p.inBox) continue;
+            if (!p || p.inBox) {
+                if (p && p.inBox && this.isTeamSoloHuman(p.team)) {
+                    const altIdx = players.findIndex(pl => pl.team === p.team && pl.role !== 'G' && !pl.inBox);
+                    if (altIdx >= 0) this.playerIdxByUid[uid] = altIdx;
+                }
+                continue;
+            }
             if (inp.actSeq && inp.actSeq !== this.remoteActSeqSeen[uid]) {
                 this.remoteActSeqSeen[uid] = inp.actSeq;
                 this.executeRemoteAction(uid, p, inp.act);
@@ -12443,14 +12816,47 @@ const mp = {
         }
     },
 
-    applyRemoteMovement(p, ctrl, dt) {
-        const ix = Math.max(-1, Math.min(1, ctrl.inp.ix || 0));
-        const iy = Math.max(-1, Math.min(1, ctrl.inp.iy || 0));
-        const maxS = (p.burst > 0 ? 278 : 226) * (p.isKid ? 1.04 : (p.isDog ? 1.08 : 1.0));
+    stepSkaterPhysics(p, ix, iy, wantsSprint, dt) {
+        const isSpr = updatePlayerSprint(p, wantsSprint, dt);
+        const chargeSlow = (p.shotCharging && puck.owner === p) ? 0.86 : 1.0;
+        const fireMult = (p.onFireTimer > 0) ? 1.10 : 1.0;
+        const maxS = ((isSpr || p.burst > 0) ? (p.sprintKick > 0 ? 276 : 248) : 226) * chargeSlow * fireMult * (p.isKid ? 1.04 : (p.isDog ? 1.08 : 1.0));
         const mag = Math.hypot(ix, iy);
         if (mag > 0.08) {
             const cm = Math.min(1, mag);
-            p.angle = Math.atan2(iy, ix);
+            const newAng = Math.atan2(iy, ix);
+            const angTurn = normAngDiff(newAng, p.angle);
+            if (angTurn > 0.16) p.turnWindow = Math.min(1.2, (p.turnWindow || 0) + angTurn * 1.45);
+            p.prevAngle = p.angle;
+            p.angle = newAng;
+            p.vx += (ix / mag) * cm * 810 * dt;
+            p.vy += (iy / mag) * cm * 810 * dt;
+        } else {
+            p.vx *= 0.93; p.vy *= 0.93;
+        }
+        const sp = Math.hypot(p.vx, p.vy);
+        if (sp > maxS) { p.vx = (p.vx / sp) * maxS; p.vy = (p.vy / sp) * maxS; }
+        p.x += p.vx * dt; p.y += p.vy * dt;
+        const spNow = Math.hypot(p.vx, p.vy);
+        if (spNow > 15) p.stride += spNow * dt * 0.045;
+        keepInsideRink(p, p.radius + 8);
+        keepPlayerOutsideCage(p);
+    },
+
+    applyRemoteMovement(p, ctrl, dt) {
+        const ix = Math.max(-1, Math.min(1, ctrl.inp.ix || 0));
+        const iy = Math.max(-1, Math.min(1, ctrl.inp.iy || 0));
+        const isSpr = updatePlayerSprint(p, !!ctrl.inp.sp, dt);
+        const fireMult = (p.onFireTimer > 0) ? 1.10 : 1.0;
+        const maxS = ((isSpr || p.burst > 0) ? (p.sprintKick > 0 ? 276 : 248) : 226) * fireMult * (p.isKid ? 1.04 : (p.isDog ? 1.08 : 1.0));
+        const mag = Math.hypot(ix, iy);
+        if (mag > 0.08) {
+            const cm = Math.min(1, mag);
+            const newAng = Math.atan2(iy, ix);
+            const angTurn = normAngDiff(newAng, p.angle);
+            if (angTurn > 0.16) p.turnWindow = Math.min(1.2, p.turnWindow + angTurn * 1.45);
+            p.prevAngle = p.angle;
+            p.angle = newAng;
             p.vx += (ix / mag) * cm * 810 * dt;
             p.vy += (iy / mag) * cm * 810 * dt;
         } else { p.vx *= 0.93; p.vy *= 0.93; }
@@ -12511,6 +12917,9 @@ const mp = {
                     teamSk.sort((a, b) => Math.hypot(a.pl.x - puck.x, a.pl.y - puck.y) - Math.hypot(b.pl.x - puck.x, b.pl.y - puck.y));
                     if (teamSk.length) this.playerIdxByUid[uid] = teamSk[0].idx;
                 }
+            } else if ((code === 'KeyD' || code === 'KeyE') && puck.isPass && puck.lastTeam === p.team && puck.passTarget && !puck.passTarget.inBox) {
+                puck.passTarget.oneTimerQueued = 0.8;
+                return;
             } else if (code === 'KeyD') {
                 p.lunge = 0.28; p.vx += Math.cos(p.angle) * 235; p.vy += Math.sin(p.angle) * 235; sound.playPoke();
             } else if (code === 'KeyA') executePokeCheck(p);
@@ -12522,7 +12931,9 @@ const mp = {
 
     tickHostBroadcast(dt) {
         const now = performance.now();
-        if (now - this.lastBroadcastAt < 40) return;
+        const allP2P = this.allRemoteMembersHaveOpenRtc();
+        const minInterval = allP2P ? 20 : 38;
+        if (now - this.lastBroadcastAt < minInterval) return;
         this.lastBroadcastAt = now;
         this.seq++;
         const ownerIdx = puck.owner ? players.indexOf(puck.owner) : -1;
@@ -12536,7 +12947,7 @@ const mp = {
             sc: [score.home, score.away],
             sh: [shots.home, shots.away],
             st: Math.round(stateTimer * 10) / 10,
-            pk: [Math.round(puck.x), Math.round(puck.y), Math.round(puck.z), Math.round(puck.vx), Math.round(puck.vy), ownerIdx],
+            pk: [Math.round(puck.x), Math.round(puck.y), Math.round(puck.z), Math.round(puck.vx), Math.round(puck.vy), ownerIdx, Math.round(puck.vz || 0)],
             pl: players.map(p => [
                 Math.round(p.x), Math.round(p.y), Math.round(p.angle * 100) / 100,
                 Math.round(p.stun * 10) / 10, Math.round(p.dive * 10) / 10,
@@ -12550,32 +12961,48 @@ const mp = {
             gl: [Math.round(goalLampTimer.top * 10) / 10, Math.round(goalLampTimer.bot * 10) / 10],
             nb: [Math.round(netBulge.top * 10) / 10, Math.round(netBulge.bot * 10) / 10],
             map: this.playerIdxByUid,
+            acks: this.remoteInputAcks,
+            actAcks: this.remoteActSeqSeen,
             sfx: this.sfxLog.slice(-4),
             so: (gameState === 'SHOOTOUT') ? { turn: shootout.turn, round: shootout.round, phase: shootout.phase, hr: shootout.homeRes, ar: shootout.awayRes } : null,
             gb: (gameState === 'GOAL' || gameState === 'REPLAY') ? [gbScorer, gbAssists, goalScoringTeam || '', goalScorerUid || ''] : null
         };
-        this.putRoom('state', snap).catch(() => {});
+        this.broadcastRtc({ t: 'st', d: snap });
+        if (!allP2P && (now - this.lastRestStateSentAt) >= 42) {
+            this.lastRestStateSentAt = now;
+            this.putRoom('state', snap).catch(() => {});
+        }
     },
 
     queueClientAction(code) {
         this.actSeq++;
         this.pendingAct = code;
+        this.lastActionAt = performance.now();
         this.sendClientInput(true);
     },
 
     sendClientInput(force = false) {
         const now = performance.now();
-        if (!force && now - this.lastInputSendAt < 40) return;
+        const hasRtc = this.hasRtcOpenForClient();
+        const minInterval = hasRtc ? 18 : 38;
+        if (!force && now - this.lastInputSendAt < minInterval) return;
         this.lastInputSendAt = now;
+        if (this.pendingAct && (now - this.lastActionAt) > 280) this.pendingAct = '';
         const ix = Math.max(-1, Math.min(1, ((keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0)) + joyInput.x));
         const iy = Math.max(-1, Math.min(1, ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0)) + joyInput.y));
-        this.putRoom(`inputs/${this.uid}`, {
+        const payload = {
             ix: Math.round(ix * 100) / 100,
             iy: Math.round(iy * 100) / 100,
+            sp: keys['KeyW'] ? 1 : 0,
+            inSeq: this.localInputSeq,
             actSeq: this.actSeq,
             act: this.pendingAct || '',
             ts: Date.now()
-        }).catch(() => {});
+        };
+        if (hasRtc && this.sendToHostRtc({ t: 'inp', d: payload })) {
+            return;
+        }
+        this.putRoom(`inputs/${this.uid}`, payload).catch(() => {});
     },
 
     tickClient(dt) {
@@ -12687,8 +13114,22 @@ const mp = {
             updateZamboni(dt);
         }
 
-        // Smooth 85ms interpolation buffer between buffered host snapshots to eliminate stutter
-        const renderAt = performance.now() - 85;
+        // Client-side prediction for own controlled player during active play
+        const myPredPlayer = players[controlledIdx];
+        const canPredictMe = !!(gameState === 'PLAY' && myPredPlayer && !myPredPlayer.inBox && myPredPlayer.stun <= 0 && myPredPlayer.role !== 'G');
+        if (canPredictMe) {
+            const pIx = Math.max(-1, Math.min(1, ((keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0)) + joyInput.x));
+            const pIy = Math.max(-1, Math.min(1, ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0)) + joyInput.y));
+            const wantsSpr = !!keys['KeyW'];
+            this.localInputSeq++;
+            this.pendingInputs.push({ seq: this.localInputSeq, dt, ix: pIx, iy: pIy, sp: wantsSpr });
+            if (this.pendingInputs.length > 60) this.pendingInputs.shift();
+            this.stepSkaterPhysics(myPredPlayer, pIx, pIy, wantsSpr, dt);
+        }
+
+        // Smooth adaptive interpolation buffer for other players (32ms on WebRTC, 85ms on REST fallback)
+        const interpDelay = this.hasRtcOpenForClient() ? 32 : 85;
+        const renderAt = performance.now() - interpDelay;
         let sA = null, sB = null, alpha = 1;
         for (let i = this.stateBuffer.length - 1; i >= 1; i--) {
             if (this.stateBuffer[i - 1].recvAt <= renderAt && this.stateBuffer[i].recvAt >= renderAt) {
@@ -12698,11 +13139,17 @@ const mp = {
                 break;
             }
         }
-        const lerpPos = Math.min(1, dt * 16);
+        const lerpPos = Math.min(1, dt * (this.hasRtcOpenForClient() ? 22 : 16));
         const lerpAng = Math.min(1, dt * 20);
         if (Array.isArray(st.pl)) {
             st.pl.forEach((arr, i) => {
                 const p = players[i]; if (!p || !arr) return;
+                if (canPredictMe && i === controlledIdx) {
+                    p.stun = arr[3]; p.dive = arr[4];
+                    p.inBox = !!arr[6]; p.celType = arr[7] || null; p.celTimer = arr[8] || 0;
+                    p.shotCharging = !!arr[9]; p.shotCharge = arr[10] || 0; p.faceoffSwing = arr[11] || 0;
+                    return;
+                }
                 const arrA = sA && sA.pl && sA.pl[i];
                 const arrB = sB && sB.pl && sB.pl[i];
                 const tx = (arrA && arrB) ? (arrA[0] + (arrB[0] - arrA[0]) * alpha) : arr[0];
@@ -12718,19 +13165,48 @@ const mp = {
             });
         }
         if (Array.isArray(st.pk)) {
-            puck.vx = st.pk[3] || 0; puck.vy = st.pk[4] || 0;
             puck.owner = (st.pk[5] >= 0 && players[st.pk[5]]) ? players[st.pk[5]] : null;
             if (puck.owner) {
                 const tip = getPlayerStickTip(puck.owner);
-                puck.x += (tip.x - puck.x) * Math.min(1, dt * 24);
-                puck.y += (tip.y - puck.y) * Math.min(1, dt * 24);
+                if (puck.owner === players[controlledIdx]) {
+                    puck.x = tip.x; puck.y = tip.y;
+                } else {
+                    puck.x += (tip.x - puck.x) * Math.min(1, dt * 28);
+                    puck.y += (tip.y - puck.y) * Math.min(1, dt * 28);
+                }
+                puck.vx = puck.owner.vx || 0; puck.vy = puck.owner.vy || 0;
+                puck.z = st.pk[2] || 0;
             } else {
-                const predPX = puck.x + puck.vx * dt;
-                const predPY = puck.y + puck.vy * dt;
-                if (Math.hypot(st.pk[0] - predPX, st.pk[1] - predPY) > 130) { puck.x = st.pk[0]; puck.y = st.pk[1]; }
-                else { puck.x = predPX + (st.pk[0] - predPX) * Math.min(1, dt * 18); puck.y = predPY + (st.pk[1] - predPY) * Math.min(1, dt * 18); }
+                const svx = st.pk[3] || 0, svy = st.pk[4] || 0, svz = st.pk[6] || 0;
+                const halfRtt = this.hasRtcOpenForClient() ? 0.014 : 0.038;
+                const ageSec = Math.min(0.14, Math.max(0, (performance.now() - (this.lastPuckSnapAt || performance.now())) / 1000) + halfRtt);
+                const damp = Math.pow(0.986, ageSec * 60);
+                const avgVx = svx * (1 + damp) * 0.5;
+                const avgVy = svy * (1 + damp) * 0.5;
+                let extX = st.pk[0] + avgVx * ageSec;
+                let extY = st.pk[1] + avgVy * ageSec;
+                const pad = puck.r + 7;
+                if (extX < pad) extX = pad + (pad - extX) * 0.78;
+                else if (extX > RINK.W - pad) extX = (RINK.W - pad) - (extX - (RINK.W - pad)) * 0.78;
+                if (extY < pad) extY = pad + (pad - extY) * 0.78;
+                else if (extY > RINK.H - pad) extY = (RINK.H - pad) - (extY - (RINK.H - pad)) * 0.78;
+
+                puck.vx = svx * damp; puck.vy = svy * damp;
+                puck.x += puck.vx * dt; puck.y += puck.vy * dt;
+                if (puck.x < pad) { puck.x = pad; if (puck.vx < 0) puck.vx *= -0.78; }
+                else if (puck.x > RINK.W - pad) { puck.x = RINK.W - pad; if (puck.vx > 0) puck.vx *= -0.78; }
+                if (puck.y < pad) { puck.y = pad; if (puck.vy < 0) puck.vy *= -0.78; }
+                else if (puck.y > RINK.H - pad) { puck.y = RINK.H - pad; if (puck.vy > 0) puck.vy *= -0.78; }
+
+                if (Math.hypot(extX - puck.x, extY - puck.y) > 125) {
+                    puck.x = extX; puck.y = extY;
+                } else {
+                    const pCorr = Math.min(1, dt * 16);
+                    puck.x += (extX - puck.x) * pCorr;
+                    puck.y += (extY - puck.y) * pCorr;
+                }
+                puck.z = Math.max(0, (st.pk[2] || 0) + svz * ageSec - 0.5 * 640 * ageSec * ageSec);
             }
-            puck.z = st.pk[2] || 0;
         }
         const focusP = players[controlledIdx] || players[0];
         if (focusP) {
