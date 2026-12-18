@@ -7603,27 +7603,67 @@ function startSpinorama(p) {
     sound.playDeke(); setTimeout(() => { try { sound.playDeke(); } catch (e) {} }, 140);
     if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('deke');
 }
+// Deke fatigue: dekes chained close together lose their effect (and faster on harder levels),
+// and the spin-o-rama has a cooldown - effective when timed, not an exploit when spammed.
+function dekeLevelMul() {
+    if (typeof mp !== 'undefined' && mp.active) return 1.0;
+    return { beginner: 1.1, easy: 1.05, medium: 1.0, hard: 0.85, expert: 0.7 }[currentDifficulty] || 1.0;
+}
+function spinCooldownSec() {
+    if (typeof mp !== 'undefined' && mp.active) return 1.8;
+    return { beginner: 1.2, easy: 1.4, medium: 1.6, hard: 2.0, expert: 2.6 }[currentDifficulty] || 1.6;
+}
+function dekeEffect(p) {
+    const heat = p.dekeHeat || 0;
+    return Math.max(0.15, Math.min(1, 1 - 0.32 * Math.max(0, heat - 1))) * dekeLevelMul();
+}
+// A tackle aimed at the opposing goalie becomes a short sidestep fake instead (no charging into the goalie)
+function humanTackle(p) {
+    const ca = Math.cos(p.angle), sa = Math.sin(p.angle);
+    const oppG = players.find(g => g.team !== p.team && g.role === 'G' && !g.pulled && !g.inBox);
+    if (oppG) {
+        const dx = oppG.x - p.x, dy = oppG.y - p.y, d = Math.hypot(dx, dy) || 1;
+        if (d < 105 && (dx * ca + dy * sa) / d > 0.25) {
+            const side = (ca * dy - sa * dx) > 0 ? -1 : 1;   // step away from the goalie
+            const perp = p.angle + side * Math.PI / 2;
+            p.vx = p.vx * 0.6 + Math.cos(perp) * 150; p.vy = p.vy * 0.6 + Math.sin(perp) * 150;
+            p.faceoffSwing = 0.18;
+            spawnSpray(p.x, p.y, -Math.cos(perp) * 70, -Math.sin(perp) * 70, 5);
+            sound.playDeke();
+            if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('deke');
+            return;
+        }
+    }
+    p.lunge = 0.28; p.vx += ca * 235; p.vy += sa * 235; sound.playPoke();
+}
 function executeDeke(p) {
-    // Two quick taps on the deke button = spin-o-rama
+    // Two quick taps on the deke button = spin-o-rama (when the spin is off cooldown)
     const nowD = performance.now();
-    if (puck.owner === p && p.role !== 'G' && p.lastDekeAt && nowD - p.lastDekeAt < 330 && !(p.spinTimer > 0)) {
+    const spinReady = !p.lastSpinAt || (matchElapsed - p.lastSpinAt) >= spinCooldownSec();
+    if (puck.owner === p && p.role !== 'G' && p.lastDekeAt && nowD - p.lastDekeAt < 330 && !(p.spinTimer > 0) && spinReady) {
         p.lastDekeAt = 0;
+        p.dekeHeat = (p.dekeHeat || 0) + 1.5;
+        // the spin itself gives no extra protection: defenders can still poke or hit
+        p.puckProtect = Math.min(p.puckProtect || 0, 0.12);
+        p.dekeEvade = Math.min(p.dekeEvade || 0, 0.12);
         startSpinorama(p);
         return;
     }
     p.lastDekeAt = nowD;
+    p.dekeHeat = (p.dekeHeat || 0) + 1;
+    const eff = Math.min(1, dekeEffect(p));
     const spd = Math.hypot(p.vx, p.vy);
     const moveAng = spd > 25 ? Math.atan2(p.vy, p.vx) : p.angle;
     p.dekeSide = (p.dekeSide || 1) * -1;
     const perp = moveAng + p.dekeSide * (Math.PI / 2);
     // Crisp lateral sidestep snap perpendicular to skating direction
-    p.x += Math.cos(perp) * 16;
-    p.y += Math.sin(perp) * 16;
+    p.x += Math.cos(perp) * 16 * (0.4 + 0.6 * eff);
+    p.y += Math.sin(perp) * 16 * (0.4 + 0.6 * eff);
     keepInsideRink(p, p.radius + 6);
-    p.vx = Math.cos(moveAng) * Math.max(spd, 150) + Math.cos(perp) * 240;
-    p.vy = Math.sin(moveAng) * Math.max(spd, 150) + Math.sin(perp) * 240;
-    p.puckProtect = 0.48;
-    p.dekeEvade = 0.52;
+    p.vx = Math.cos(moveAng) * Math.max(spd, 150) + Math.cos(perp) * 240 * (0.45 + 0.55 * eff);
+    p.vy = Math.sin(moveAng) * Math.max(spd, 150) + Math.sin(perp) * 240 * (0.45 + 0.55 * eff);
+    p.puckProtect = 0.48 * eff;
+    p.dekeEvade = 0.52 * eff;
     spawnSpray(p.x, p.y, -Math.cos(perp) * 85, -Math.sin(perp) * 85, 7);
     sound.playDeke();
     if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('deke');
@@ -7839,7 +7879,7 @@ function handleActionPress(code) {
                 me.faceoffSwing = 0.22;
                 sound.playPoke();
             } else {
-                me.lunge = 0.28; me.vx += Math.cos(me.angle) * 235; me.vy += Math.sin(me.angle) * 235; sound.playPoke();
+                humanTackle(me);
             }
         } else if (code === 'KeyA') executePokeCheck(me);
         else if (code === 'KeyE') {
@@ -9461,6 +9501,7 @@ function update(dt) {
         if (p.openRun > 0) p.openRun = Math.max(0, p.openRun - dt);
         if (p.oneTimerQueued > 0) p.oneTimerQueued = Math.max(0, p.oneTimerQueued - dt);
         if (p.dekeEvade > 0) p.dekeEvade = Math.max(0, p.dekeEvade - dt);
+        if (p.dekeHeat > 0) p.dekeHeat = Math.max(0, p.dekeHeat - dt * 0.9);
         if (p.spinTimer > 0) { p.spinTimer = Math.max(0, p.spinTimer - dt); if (puck.owner !== p) p.spinTimer = Math.min(p.spinTimer, 0.08); }
         if (p.pickupFlash > 0) p.pickupFlash = Math.max(0, p.pickupFlash - dt);
         if (p.saveAnim > 0) p.saveAnim = Math.max(0, p.saveAnim - dt);
@@ -9529,10 +9570,10 @@ function update(dt) {
                 const nx = dx / dist, ny = dy / dist, ov = minD - dist;
                 if (a.role === 'G' && b.role !== 'G') {
                     b.x += nx * ov * 1.1; b.y += ny * ov * 1.1; b.vx += nx * 85; b.vy += ny * 85;
-                    if (b.team !== a.team && b.lunge > 0 && !a.pulled) { b.lunge = 0; sound.playHit(); callPenalty(b.team, b, 'CHARGING', true); if (gameState !== 'PLAY') return; }
+                    if (b.team !== a.team && b.lunge > 0 && !a.pulled) { b.lunge = 0; if (isHumanControlledPlayer(b)) { sound.playBounce(); } else { sound.playHit(); callPenalty(b.team, b, 'CHARGING', true); if (gameState !== 'PLAY') return; } }
                 } else if (b.role === 'G' && a.role !== 'G') {
                     a.x -= nx * ov * 1.1; a.y -= ny * ov * 1.1; a.vx -= nx * 85; a.vy -= ny * 85;
-                    if (a.team !== b.team && a.lunge > 0 && !b.pulled) { a.lunge = 0; sound.playHit(); callPenalty(a.team, a, 'CHARGING', true); if (gameState !== 'PLAY') return; }
+                    if (a.team !== b.team && a.lunge > 0 && !b.pulled) { a.lunge = 0; if (isHumanControlledPlayer(a)) { sound.playBounce(); } else { sound.playHit(); callPenalty(a.team, a, 'CHARGING', true); if (gameState !== 'PLAY') return; } }
                 } else if (a.role !== 'G' && b.role !== 'G') {
                     a.x -= nx * ov * 0.55; a.y -= ny * ov * 0.55; b.x += nx * ov * 0.55; b.y += ny * ov * 0.55;
                     if (a.team !== b.team) {
@@ -14891,7 +14932,7 @@ const mp = {
                 puck.passTarget.oneTimerQueued = 0.8;
                 return;
             } else if (code === 'KeyD') {
-                p.lunge = 0.28; p.vx += Math.cos(p.angle) * 235; p.vy += Math.sin(p.angle) * 235; sound.playPoke();
+                humanTackle(p);
             } else if (code === 'KeyA') executePokeCheck(p);
             else if (code === 'KeyE') {
                 p.dive = 0.48; p.vx += Math.cos(p.angle) * 200; p.vy += Math.sin(p.angle) * 200; spawnSpray(p.x, p.y, 0, 0, 6);
