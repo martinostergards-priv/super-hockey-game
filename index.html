@@ -2503,8 +2503,17 @@ class RetroSoundEngine {
             if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
         } catch (e) {}
     }
+    out() {
+        if (!this.master) {
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.muted ? 0 : 1;
+            this.master.connect(this.ctx.destination);
+        }
+        return this.master;
+    }
     toggleMute() {
         this.muted = !this.muted;
+        if (this.master && this.ctx) { try { this.master.gain.cancelScheduledValues(this.ctx.currentTime); this.master.gain.setValueAtTime(this.muted ? 0 : 1, this.ctx.currentTime); } catch (e) {} }
         if (this.crowdGain && this.ctx) { try { this.crowdGain.gain.setTargetAtTime(0, this.ctx.currentTime, 0.05); this.lastCrowdLevel = -1; } catch (e) {} }
         return this.muted;
     }
@@ -2526,7 +2535,7 @@ class RetroSoundEngine {
             const src = this.ctx.createBufferSource(); src.buffer = buf; src.loop = true; src.loopEnd = (len - fade) / sr;
             const filt = this.ctx.createBiquadFilter(); filt.type = 'bandpass'; filt.frequency.value = 520; filt.Q.value = 0.6;
             const g = this.ctx.createGain(); g.gain.value = 0;
-            src.connect(filt); filt.connect(g); g.connect(this.ctx.destination); src.start();
+            src.connect(filt); filt.connect(g); g.connect(this.out()); src.start();
             this.crowdFilt = filt; this.crowdGain = g; this.lastCrowdLevel = -1;
         } catch (e) {}
     }
@@ -2559,7 +2568,7 @@ class RetroSoundEngine {
             g.gain.setValueAtTime(0.0001, now);
             g.gain.exponentialRampToValueAtTime(0.5 * strength, now + 0.18);
             g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-            src.connect(f1); f1.connect(g); g.connect(this.ctx.destination);
+            src.connect(f1); f1.connect(g); g.connect(this.out());
             src.start(now); src.stop(now + dur);
         } catch (e) {}
     }
@@ -2576,7 +2585,7 @@ class RetroSoundEngine {
             gain.gain.setValueAtTime(vol, now);
             gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
             osc.connect(gain);
-            gain.connect(this.ctx.destination);
+            gain.connect(this.out());
             osc.start(now);
             osc.stop(now + dur);
         } catch (e) {}
@@ -2632,7 +2641,7 @@ class RetroSoundEngine {
             const src = this.ctx.createBufferSource(); src.buffer = buf;
             const filt = this.ctx.createBiquadFilter(); filt.type = 'highpass'; filt.frequency.value = 1800;
             const g = this.ctx.createGain(); g.gain.value = 0.28;
-            src.connect(filt); filt.connect(g); g.connect(this.ctx.destination);
+            src.connect(filt); filt.connect(g); g.connect(this.out());
             src.start();
             [2400, 3150, 1920, 2780, 3600].forEach((f, idx) => this.tone(f, 'triangle', 0.08, 0.09, idx * 0.032));
         } catch (e) {}
@@ -5077,7 +5086,7 @@ function callPenalty(offendingTeam, offender, reason, immediate = false) {
     }
 }
 
-function executeDelayedPenalty() {
+function executeDelayedPenalty(atPeriodStart = false) {
     if (!delayedPenalty) return;
     restorePulledGoalie();
     clearChargeState();
@@ -5136,6 +5145,8 @@ function executeDelayedPenalty() {
         pb.classList.remove('hidden');
     }
     updatePPHud();
+    // Delayed penalty carried over a period break: goes into effect at the next period's opening faceoff
+    if (atPeriodStart) return;
     penaltyNextDot = dp.team === 'home'
         ? (puck.x < RINK.CX ? FO_DOTS.BOT_L : FO_DOTS.BOT_R)
         : (puck.x < RINK.CX ? FO_DOTS.TOP_L : FO_DOTS.TOP_R);
@@ -6877,6 +6888,12 @@ function localPlayTeam() {
     return 'home';
 }
 
+function isHumanControlledPlayer(p) {
+    if (!p) return false;
+    if (typeof mp === 'undefined' || !mp.active) return p.team === 'home' && players[controlledIdx] === p;
+    return Object.entries(mp.playerIdxByUid || {}).some(([u, i]) => players[i] === p && (u === mp.uid || mp.isRemoteActive(u)));
+}
+
 function teamHasHuman(team) {
     if (typeof mp === 'undefined' || !mp.active) return team === 'home';
     return Object.entries(mp.members || {}).some(([id, m]) => m && m.team === team && (id === mp.uid || mp.isRemoteActive(id)));
@@ -7340,6 +7357,11 @@ function handleActionPress(code) {
         if (emoMap[code]) { mp.sendEmoji(emoMap[code]); return; }
         if (!mp.isHost && (gameState === 'PLAY' || gameState === 'FACEOFF' || gameState === 'GOAL' || gameState === 'SHOOTOUT')) {
             if (code === 'KeyP' || code === 'Escape') { pauseGame(); return; }
+            const meC = players[controlledIdx];
+            if (gameState === 'PLAY' && meC && puck.owner === meC && meC.role !== 'G') {
+                if (code === 'KeyS') { chargingPass = true; passCharge = 0; }
+                else if (code === 'KeyD') { chargingShot = true; shotCharge = 0; }
+            }
             mp.queueClientAction(code);
             return;
         }
@@ -7528,7 +7550,11 @@ function getSkillsTargetAimAngle(skater, isHigh) {
 }
 
 function handleActionRelease(code) {
-    if (typeof mp !== 'undefined' && mp.active && !mp.isHost && (gameState === 'PLAY' || gameState === 'FACEOFF' || gameState === 'GOAL' || gameState === 'SHOOTOUT')) return;
+    if (typeof mp !== 'undefined' && mp.active && !mp.isHost && (gameState === 'PLAY' || gameState === 'FACEOFF' || gameState === 'GOAL' || gameState === 'SHOOTOUT')) {
+        if (gameState === 'PLAY' && (code === 'KeyS' || code === 'KeyD')) mp.queueClientAction(code + 'UP');
+        chargingPass = false; passCharge = 0; chargingShot = false; shotCharge = 0;
+        return;
+    }
     if (gameState === 'SHOOTOUT' && code === 'KeyD' && chargingShot) {
         const ratio = Math.max(0.35, Math.min(1.0, shotCharge));
         clearChargeState();
@@ -7767,7 +7793,7 @@ function triggerGoalScored(scoringTeam, isOwnGoal = false, ownGoalPlayer = null)
         const sIdx = players.findIndex(p => p.id === celebPlayerObj.id);
         if (sIdx >= 0 && (typeof mp === 'undefined' || !mp.active)) controlledIdx = sIdx;
         celebPlayerObj.stun = 0; celebPlayerObj.dive = 0;
-    } else if (scoringTeam === 'away' && celebPlayerObj) {
+    } else if (scoringTeam === 'away' && celebPlayerObj && !isHumanControlledPlayer(celebPlayerObj)) {
         const awayMoves = ['throw', 'flip', 'slide', 'ride'];
         triggerCelebrationMove(celebPlayerObj, awayMoves[Math.floor(Math.random() * awayMoves.length)]);
     }
@@ -7952,6 +7978,33 @@ function keepPlayerOutsideCage(p) {
     }
 }
 
+// A shot that would ring off the post/crossbar is sometimes caught by a nearby goalie instead
+// (posts are misses either way, so the chance of scoring is unchanged)
+function goalieSnagsIronShot(goalIsTop, hitX) {
+    if (!puck.isShot || gameState !== 'PLAY') return false;
+    const defTeam = goalIsTop ? 'away' : 'home';
+    if (puck.lastTeam === defTeam) return false;
+    const g = players.find(p => p.team === defTeam && p.role === 'G' && !p.pulled && !p.inBox);
+    if (!g || g.stun > 0) return false;
+    const gl = goalIsTop ? RINK.GL_TOP : RINK.GL_BOT;
+    if (Math.hypot(g.x - hitX, g.y - gl) > 75) return false;
+    if (Math.random() >= 0.5) return false;
+    puck.owner = g; puck.x = g.x; puck.y = g.y; puck.z = 0; puck.vz = 0; puck.vx = 0; puck.vy = 0;
+    puck.isShot = false; puck.isPass = false; puck.passTarget = null;
+    holdingGoalie = g;
+    g.willFreeze = teamHasHuman(g.team) || Math.random() < 0.45;
+    goalieHoldTimer = g.willFreeze ? 2.5 : 0.65;
+    g.dive = 0.3; g.angle = hitX < g.x ? Math.PI : 0;
+    if (touchHistory.length && touchHistory[touchHistory.length - 1].team !== g.team) touchHistory = [];
+    const attTeam = defTeam === 'home' ? 'away' : 'home';
+    passChainByTeam[attTeam] = 0;
+    if (attTeam === 'home') breakHomePassChain();
+    resetPuckTumble();
+    sound.playSave();
+    if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('save');
+    return true;
+}
+
 function checkGoalAndCageCollisions() {
     if (puck.owner) return;
     const halfG = getActiveGoalWidth() / 2;
@@ -7967,6 +8020,7 @@ function checkGoalAndCageCollisions() {
                 puck.vx = 0; puck.vy = 0; puck.z = 0; puck.vz = 0; puck.x = crossX; puck.y = RINK.GL_TOP - 16;
                 triggerGoalScored('home', puck.lastTeam === 'away'); return;
             } else {
+                if (goalieSnagsIronShot(true, crossX)) return;
                 puck.y = RINK.GL_TOP + 3; puck.vy *= -0.55; postHitFx(); puckImpact('post', 0.9); return;
             }
         }
@@ -7979,6 +8033,7 @@ function checkGoalAndCageCollisions() {
                 puck.vx = 0; puck.vy = 0; puck.z = 0; puck.vz = 0; puck.x = crossX; puck.y = RINK.GL_BOT + 16;
                 triggerGoalScored('away', puck.lastTeam === 'home'); return;
             } else {
+                if (goalieSnagsIronShot(false, crossX)) return;
                 puck.y = RINK.GL_BOT - 3; puck.vy *= -0.55; postHitFx(); puckImpact('post', 0.9); return;
             }
         }
@@ -7989,8 +8044,11 @@ function checkGoalAndCageCollisions() {
         { x: RINK.CX - halfG, y: RINK.GL_TOP }, { x: RINK.CX + halfG, y: RINK.GL_TOP },
         { x: RINK.CX - halfG, y: RINK.GL_BOT }, { x: RINK.CX + halfG, y: RINK.GL_BOT }
     ].forEach(pt => {
+        if (puck.owner) return;
         const dx = puck.x - pt.x, dy = puck.y - pt.y, d = Math.hypot(dx, dy);
         if (d < postHitR && d > 0.001) {
+            const toGoal = pt.y === RINK.GL_TOP ? puck.vy < 0 : puck.vy > 0;
+            if (toGoal && goalieSnagsIronShot(pt.y === RINK.GL_TOP, pt.x)) return;
             const nx = dx / d, ny = dy / d;
             puck.x = pt.x + nx * postHitR; puck.y = pt.y + ny * postHitR;
             const dot = puck.vx * nx + puck.vy * ny;
@@ -8742,8 +8800,9 @@ function update(dt) {
             sound.playCountdown(true);
             puck.x = faceoffSpot.x; puck.y = faceoffSpot.y; puck.z = 0; puck.vz = 0;
             refereeSlide = 1.1;
-            const homeC = players.find(p => p.team === 'home' && p.role === 'C');
-            const awayC = players.find(p => p.team === 'away' && p.role === 'C');
+            const homeC = players.find(p => p.team === 'home' && p.role === 'C' && !p.inBox) || players.find(p => p.team === 'home' && p.role !== 'G' && !p.inBox);
+            const awayC = players.find(p => p.team === 'away' && p.role === 'C' && !p.inBox) || players.find(p => p.team === 'away' && p.role !== 'G' && !p.inBox);
+            const pbDrop = document.getElementById('penalty-call-banner'); if (pbDrop) pbDrop.classList.add('hidden');
             const hostIsAway = (typeof mp !== 'undefined' && mp.active && mp.members[mp.uid] && mp.members[mp.uid].team === 'away');
             const localInput = !!(keys['KeyS'] || keys['KeyD'] || keys['FaceoffBtn'] || faceoffTapBonus > 0);
             const homeHasInput = hostIsAway ? (mp.homeFaceoffBonus > 0) : localInput;
@@ -8926,7 +8985,10 @@ function update(dt) {
                 }
                 const sp = Math.hypot(p.vx, p.vy);
                 if (sp > maxS && p.celType !== 'slide') { p.vx = (p.vx / sp) * maxS; p.vy = (p.vy / sp) * maxS; }
-            } else if (goalScoringTeam === 'away' && p.id === goalScorerId && p.role !== 'G') {
+            } else if (typeof mp !== 'undefined' && mp.active && mp.isHost && p.team === goalScoringTeam && p.role !== 'G' && mp.getRemoteControlForIdx(idx)) {
+                // Remote human on the scoring team skates freely during the celebration
+                mp.applyRemoteMovement(p, mp.getRemoteControlForIdx(idx), dt);
+            } else if (goalScoringTeam === 'away' && p.id === goalScorerId && p.role !== 'G' && !isHumanControlledPlayer(p)) {
                 const angToMid = Math.atan2(RINK.CY - p.y, RINK.CX - p.x);
                 p.vx += Math.cos(angToMid) * 75 * dt; p.vy += Math.sin(angToMid) * 75 * dt; p.angle = angToMid;
                 const sp = Math.hypot(p.vx, p.vy);
@@ -10960,7 +11022,7 @@ function render() {
     if (!isZamboniFullView) sorted.forEach(({ p, idx }) => drawPlayer(p, p.team === 'home' ? homeKit : awayKit, !rf && idx === controlledIdx));
 
     if (!rf && players[controlledIdx] && (gameState === 'PLAY' || gameState === 'SHOOTOUT' || gameState === 'SKILLS')) {
-        drawPlayerStaminaBar(players[controlledIdx]);
+        if (!(chargingShot && puck.owner === players[controlledIdx])) drawPlayerStaminaBar(players[controlledIdx]);
     }
     if (!rf && puck.owner && puck.owner.team === localPlayTeam()) {
         drawActionLoadingBar(puck.owner);
@@ -11209,7 +11271,7 @@ function beginMatch() {
 
 function pauseGame() {
     if (typeof mp !== 'undefined' && mp.active && !mp.isHost) {
-        mp.showClientPauseBlocked();
+        mp.requestPauseToggle();
         return;
     }
     if (gameState !== 'PLAY' && gameState !== 'FACEOFF' && gameState !== 'GOAL' && gameState !== 'SKILLS' && gameState !== 'SHOOTOUT') return;
@@ -11289,8 +11351,20 @@ document.getElementById('pe-next-btn').addEventListener('click', () => {
     period++;
     timeLeft = PERIOD_LEN;
     brokenPanels = {};
-    startFaceoff(FO_DOTS.CENTER);
+    startPeriodOpeningFaceoff();
 });
+
+// Opening faceoff of a new period. A delayed penalty left over from the previous period goes into effect now.
+function startPeriodOpeningFaceoff() {
+    const carriedPenalty = !!delayedPenalty;
+    if (carriedPenalty) executeDelayedPenalty(true);
+    startFaceoff(FO_DOTS.CENTER);
+    if (carriedPenalty) {
+        // Show who was penalized during the faceoff countdown; hidden again at the puck drop
+        const pbC = document.getElementById('penalty-call-banner');
+        if (pbC && document.getElementById('pen-banner-player').textContent) pbC.classList.remove('hidden');
+    }
+}
 
 document.getElementById('mr-continue-btn').addEventListener('click', () => {
     sound.playClick();
@@ -11664,7 +11738,7 @@ document.getElementById('modal-btn').addEventListener('click', () => {
         if (!mp.isHost) { showToast('VÄNTAR PÅ VÄRDEN...', 2.0); return; }
         if (gameState === 'PERIOD_END') {
             period++; timeLeft = PERIOD_LEN; brokenPanels = {}; glassShards = []; updateHUD();
-            startFaceoff(FO_DOTS.CENTER);
+            startPeriodOpeningFaceoff();
         } else {
             mp.startHostMatch();
         }
@@ -11673,7 +11747,7 @@ document.getElementById('modal-btn').addEventListener('click', () => {
     if (gameState === 'PERIOD_END') {
         period++; timeLeft = PERIOD_LEN; brokenPanels = {}; glassShards = []; updateHUD();
         document.getElementById('live-missions-hud').classList.remove('hidden');
-        startFaceoff(FO_DOTS.CENTER);
+        startPeriodOpeningFaceoff();
     } else openBriefing();
 });
 document.getElementById('modal-menu-btn').addEventListener('click', () => {
@@ -11762,7 +11836,7 @@ function gameLoop(ts) {
             console.warn('GameLoop recovered from error:', err);
         }
     } else if (gameState === 'PAUSED' && typeof mp !== 'undefined' && mp.active && mp.isHost) {
-        try { mp.tickHostBroadcast(dt); } catch (err) {}
+        try { mp.processRemotePauseActions(); mp.tickHostBroadcast(dt); } catch (err) {}
     }
 }
 
@@ -12463,6 +12537,18 @@ const mp = {
         this.populateHostTeamSelects();
         this.bindEvents();
         this.checkInviteURL();
+    },
+
+    requestPauseToggle() {
+        const paused = !!(this.latestState && this.latestState.hp);
+        this.queueClientAction(paused ? 'MP_RESUME' : 'MP_PAUSE');
+    },
+    processRemotePauseActions() {
+        for (const [uid, inp] of Object.entries(this.remoteInputs || {})) {
+            if (uid === this.uid || !inp || !inp.actSeq || inp.actSeq === this.remoteActSeqSeen[uid]) continue;
+            if (inp.act === 'MP_PAUSE') { this.remoteActSeqSeen[uid] = inp.actSeq; if (gameState !== 'PAUSED') pauseGame(); }
+            else if (inp.act === 'MP_RESUME') { this.remoteActSeqSeen[uid] = inp.actSeq; if (gameState === 'PAUSED') resumeGame(); }
+        }
     },
 
     isTeamSoloHuman(team) {
@@ -13291,6 +13377,8 @@ const mp = {
     },
 
     syncHostBeforeTick(dt) {
+        this.processRemotePauseActions();
+        if (gameState === 'PAUSED') return;
         if (!Object.keys(this.playerIdxByUid).length) this.mapPlayersToMembers();
         const hostM = this.members && this.members[this.uid];
         if (hostM && players[controlledIdx] && players[controlledIdx].team === hostM.team) {
@@ -13321,6 +13409,14 @@ const mp = {
                 continue;
             }
             if (gameState === 'SHOOTOUT') continue; // shootout code reads remote actions itself
+            if (p.remoteCharge) {
+                if (gameState !== 'PLAY' || puck.owner !== p) { p.remoteCharge = null; p.shotCharging = false; p.shotCharge = 0; }
+                else {
+                    const held = (performance.now() - p.remoteCharge.start) / 1000;
+                    if (p.remoteCharge.kind === 'shot') { p.shotCharging = true; p.shotCharge = Math.min(1, held / 0.72); }
+                    if (held > 3) this.executeRemoteAction(uid, p, p.remoteCharge.kind === 'shot' ? 'KeyDUP' : 'KeySUP'); // release got lost
+                }
+            }
             if (inp.actSeq && inp.actSeq !== this.remoteActSeqSeen[uid]) {
                 this.remoteActSeqSeen[uid] = inp.actSeq;
                 this.executeRemoteAction(uid, p, inp.act);
@@ -13415,10 +13511,18 @@ const mp = {
             return;
         }
         if (code === 'KeyW') { p.burst = 0.55; spawnSpray(p.x, p.y, -p.vx * 0.3, -p.vy * 0.3, 5); return; }
+        if (code === 'KeySUP' || code === 'KeyDUP') {
+            const ch = p.remoteCharge; p.remoteCharge = null; p.shotCharging = false; p.shotCharge = 0;
+            if (puck.owner !== p) return;
+            const held = ch ? (performance.now() - ch.start) / 1000 : 0;
+            if (code === 'KeySUP') firePass(p, Math.max(0.18, Math.min(1.0, held / 0.65)));
+            else fireShot(p, 'slap', Math.max(0.35, Math.min(1.0, held / 0.72)));
+            return;
+        }
         const hasPuck = (puck.owner === p);
         if (hasPuck) {
-            if (code === 'KeyS') firePass(p, 0.45);
-            else if (code === 'KeyD') fireShot(p, 'slap', 0.92);
+            if (code === 'KeyS') p.remoteCharge = { kind: 'pass', start: performance.now() };
+            else if (code === 'KeyD') { p.remoteCharge = { kind: 'shot', start: performance.now() }; p.shotCharging = true; p.shotCharge = 0; }
             else if (code === 'KeyE') fireShot(p, 'wrist', 0.85);
             else if (code === 'KeyA') executeDeke(p);
         } else {
@@ -13483,7 +13587,7 @@ const mp = {
             acks: this.remoteInputAcks,
             actAcks: this.remoteActSeqSeen,
             sfx: this.sfxLog.slice(-4),
-            pb: (gsOut === 'PENALTY_CALL') ? [document.getElementById('pen-banner-term').textContent, document.getElementById('pen-banner-player').textContent] : null,
+            pb: (gsOut === 'PENALTY_CALL' || !document.getElementById('penalty-call-banner').classList.contains('hidden')) ? [document.getElementById('pen-banner-term').textContent, document.getElementById('pen-banner-player').textContent] : null,
             so: (gsOut === 'SHOOTOUT') ? { turn: shootout.turn, round: shootout.round, phase: shootout.phase, hr: shootout.homeRes, ar: shootout.awayRes } : null,
             gb: (gsOut === 'GOAL' || gsOut === 'REPLAY') ? [gbScorer, gbAssists, goalScoringTeam || '', goalScorerUid || ''] : null
         };
@@ -13533,12 +13637,14 @@ const mp = {
         if (st.hp) {
             if (pauseEl && !this.hostPausedShown) {
                 if (this.pauseBlockTimer) { clearTimeout(this.pauseBlockTimer); this.pauseBlockTimer = null; }
-                pauseEl.textContent = 'VÄRDEN HAR PAUSAT MATCHEN';
+                pauseEl.textContent = 'MATCHEN ÄR PAUSAD • TRYCK PAUS FÖR ATT FORTSÄTTA';
                 pauseEl.classList.remove('hidden');
             }
+            if (!this.hostPausedShown) { const pbtn = document.getElementById('pause-btn'); if (pbtn) pbtn.textContent = 'FORTSÄTT [P]'; }
             this.hostPausedShown = true;
         } else if (this.hostPausedShown) {
             if (pauseEl) pauseEl.classList.add('hidden');
+            const pbtn = document.getElementById('pause-btn'); if (pbtn) pbtn.textContent = 'PAUS [P]';
             this.hostPausedShown = false;
         }
 
@@ -13566,7 +13672,7 @@ const mp = {
 
         const penEl = document.getElementById('penalty-call-banner');
         if (penEl) {
-            if (gameState === 'PENALTY_CALL' && Array.isArray(st.pb)) {
+            if (Array.isArray(st.pb)) {
                 if (penEl.classList.contains('hidden')) {
                     document.getElementById('pen-banner-term').textContent = st.pb[0] || '';
                     document.getElementById('pen-banner-player').textContent = st.pb[1] || '';
@@ -13661,6 +13767,15 @@ const mp = {
             updateZamboni(dt);
         }
 
+        // Local charge meter (pass / slapshot) while holding the button
+        if (chargingPass || chargingShot) {
+            const meCh = players[controlledIdx];
+            if (gameState !== 'PLAY' || !meCh || puck.owner !== meCh) { chargingPass = false; passCharge = 0; chargingShot = false; shotCharge = 0; }
+            else {
+                if (chargingPass) passCharge = Math.min(1.0, passCharge + dt / 0.65);
+                if (chargingShot) shotCharge = Math.min(1.0, shotCharge + dt / 0.72);
+            }
+        }
         // Client-side prediction for own controlled player during active play
         const myPredPlayer = players[controlledIdx];
         const canPredictMe = !!(gameState === 'PLAY' && !st.hp && myPredPlayer && !myPredPlayer.inBox && myPredPlayer.stun <= 0 && myPredPlayer.role !== 'G');
@@ -13836,11 +13951,11 @@ const mp = {
             const tag = m.name;
             ctx.fillStyle = 'rgba(7,11,20,0.78)';
             const tw = ctx.measureText(tag).width + 10;
-            roundRectPath(ctx, p.x - tw / 2, p.y - 36, tw, 13, 4);
+            roundRectPath(ctx, p.x - tw / 2, p.y - 50, tw, 13, 4);
             ctx.fill();
             ctx.strokeStyle = col; ctx.lineWidth = 1.4; ctx.stroke();
             ctx.fillStyle = col;
-            ctx.fillText(tag, p.x, p.y - 26.5);
+            ctx.fillText(tag, p.x, p.y - 40.5);
             ctx.restore();
 
             const emo = this.emojis && this.emojis[uid];
