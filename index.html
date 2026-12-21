@@ -10087,7 +10087,7 @@ function update(dt) {
                     icingState.active = false; icingState.delayed = false; updatePPHud();
                 } else {
                     icingState.active = false; icingState.delayed = false; updatePPHud();
-                    sound.playWhistle(); showToast('ICING', 2.0);
+                    sound.playWhistle(); showToast('ICING', 2.0, true);
                     whistlePauseTimer = 1.15;
                     whistleNextDot = icTeam === 'home'
                         ? (puck.x < RINK.CX ? FO_DOTS.BOT_L : FO_DOTS.BOT_R)
@@ -12340,7 +12340,7 @@ function render() {
     }
 }
 
-// Referee blowing the whistle: pops in on a spinning yellow burst, one arm up, cheeks puffed, sound waves and a "PRRRT!"
+// Referee blowing the whistle: pops in on a spinning yellow burst, one arm up, cheeks puffed, sound waves
 let whistleFxStart = 0;
 function drawWhistleReferee(cx, cy, S, t) {
     const INK = '#0b111c';
@@ -12416,13 +12416,6 @@ function drawWhistleReferee(cx, cy, S, t) {
         ctx.beginPath(); ctx.arc(18, 2, 10 + ph * 26, -0.7, 0.7); ctx.stroke();
     }
     ctx.globalAlpha = 1;
-    // comic "PRRRT!"
-    const wob = Math.sin(t * 18) * 0.06;
-    ctx.save(); ctx.translate(34, -52); ctx.rotate(0.2 + wob); ctx.scale(1 + Math.sin(t * 12) * 0.04, 1);
-    ctx.font = '900 17px "Arial Black", Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    ctx.lineWidth = 6; ctx.strokeStyle = INK; ctx.strokeText('PRRRT!', 0, 0);
-    ctx.fillStyle = '#ffffff'; ctx.fillText('PRRRT!', 0, 0);
-    ctx.restore();
     ctx.restore();
 }
 function updateHUD() {
