@@ -1748,6 +1748,13 @@ body.gp-active #mobile-controls{display:none!important}
   .diff-btn{flex:1 1 auto!important;min-width:0!important;padding-left:4px;padding-right:4px}
   .live-mission-pill{max-width:none!important}
 }
+
+/* iPhone portrait: lower control area, more ice */
+@media (max-width: 600px) and (orientation: portrait) and (pointer: coarse) {
+  #mobile-controls{padding-top:6px;padding-bottom:max(8px,calc(env(safe-area-inset-bottom) - 22px))}
+  .action-arc{height:176px}
+  .arc-wrist{bottom:122px}
+}
 </style>
 </head>
 <body class="on-start-screen">
@@ -7960,7 +7967,7 @@ function triggerCelebrationMove(p, type) {
 function switchToNearestDefender() {
     const myTeam = localPlayTeam();
     const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-    const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+    const iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
     const isMpHost = typeof mp !== 'undefined' && mp.active && mp.isHost;
     const taken = isMpHost ? mp.takenIdxSet(mp.uid) : null;
     const t = pickSwitchTarget(myTeam, controlledIdx, ix, iy, taken);
@@ -8000,7 +8007,7 @@ function firePass(passer, chargeRatio = 0.35, opts = null) {
     } else if (passerIsHumanTeam && (passerIdx === controlledIdx || passer.role === 'G')) {
         const pa = passAimNow(); pointed = !!pa;
         const ix = pa ? pa.x : (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-        const iy = pa ? pa.y : (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+        const iy = pa ? pa.y * viewY() : ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
         if (Math.hypot(ix, iy) > 0.12) { aimAng = Math.atan2(iy, ix); hasAimInput = true; }
     }
     let best = mates[0], bestScore = -1e9;
@@ -8718,7 +8725,7 @@ function handleActionPress(code) {
 
 function getSkillsTargetAimAngle(skater, isHigh) {
     const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-    const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+    const iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
     const goalX = RINK.CX, goalY = RINK.GL_TOP;
     let baseAng = Math.atan2(goalY - skater.y, goalX - skater.x);
     if (Math.hypot(ix, iy) > 0.12) {
@@ -9726,7 +9733,7 @@ function update(dt) {
         // --- Shooter ---
         if (soMeShoots) {
             const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-            const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+            const iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
             const mag = Math.hypot(ix, iy);
             const isSpr = updatePlayerSprint(shooter, !!keys['KeyW'], dt);
             const maxS = (isSpr || shooter.burst > 0) ? (shooter.sprintKick > 0 ? 272 : 246) : 225;
@@ -9850,7 +9857,7 @@ function update(dt) {
         if (skater.burst > 0) skater.burst = Math.max(0, skater.burst - dt);
         if (skater.slapSwingTimer > 0) skater.slapSwingTimer = Math.max(0, skater.slapSwingTimer - dt);
         const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-        const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+        const iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
         const mag = Math.hypot(ix, iy);
         const isSprSk = updatePlayerSprint(skater, !!keys['KeyW'], dt);
         let maxS = (isSprSk || skater.burst > 0) ? (skater.sprintKick > 0 ? 284 : 256) : 230;
@@ -10060,7 +10067,7 @@ function update(dt) {
                     }
                     if (!mpOn || drawUid === mp.uid) {
                         ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-                        iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+                        iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
                     } else if (drawUid && mp.remoteInputs[drawUid]) {
                         ix = Math.max(-1, Math.min(1, mp.remoteInputs[drawUid].ix || 0));
                         iy = Math.max(-1, Math.min(1, mp.remoteInputs[drawUid].iy || 0));
@@ -10180,7 +10187,7 @@ function update(dt) {
             const myTeamGoal = (typeof mp !== 'undefined' && mp.active && mp.members && mp.members[mp.uid]) ? (mp.members[mp.uid].team || 'home') : 'home';
             if (goalScoringTeam === myTeamGoal && idx === controlledIdx && p.role !== 'G') {
                 const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-                const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+                const iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
                 const maxS = (p.burst > 0 ? 250 : 232) * sizeSpeedMul(p);
                 const mag = Math.hypot(ix, iy);
                 if (mag > 0.08 && p.celType !== 'slide') {
@@ -10348,7 +10355,7 @@ function update(dt) {
                 prevControlledIdx = controlledIdx;
             }
             const isSpr = updatePlayerSprint(p, !!keys['KeyW'], dt);
-            const wIx = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x, wIy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+            const wIx = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x, wIy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
             const wrapping = !!p.wrap && steerWrap(p, dt, wIx, wIy);
             const ix = wrapping ? 0 : wIx, iy = wrapping ? 0 : wIy;
             const chargeSlow = (chargingShot && puck.owner === p) ? 0.86 : 1.0;
@@ -11706,7 +11713,7 @@ function fxWreath(x, y, r, a) {
 }
 function drawGoalFx(L, T, W, H) {
     tickGoalFx(); if (!goalFx.th) return;
-    const { th, t, dur, team } = goalFx, gy = team === 'home' ? RINK.GL_TOP : RINK.GL_BOT, out = team === 'home' ? -1 : 1, X = RINK.CX, fade = Math.min(1, t / 0.2) * Math.min(1, (dur - t) / 0.6);
+    const { th, t, dur, team } = goalFx, up = (team === 'home') !== drawFlip, gy = up ? RINK.GL_TOP : RINK.GL_BOT, out = up ? -1 : 1, X = RINK.CX, fade = Math.min(1, t / 0.2) * Math.min(1, (dur - t) / 0.6);
     ctx.save();
     const flash = (at, col, k) => { const q = t - at; if (q >= 0 && q < 0.3 && !fxCalm) { ctx.fillStyle = `rgba(${col},${(k * (1 - q / 0.3)).toFixed(3)})`; ctx.fillRect(L - 10, T - 10, W + 20, H + 20); } };
     const strike = (at, x, y, n, col, glow, w) => { const q = t - at; if (q < 0 || q > 0.42) return; ctx.save(); ctx.globalAlpha = q < 0.08 ? 1 : (q < 0.14 ? 0.35 : Math.max(0, 1 - (q - 0.14) / 0.28)); fxBolt(x + (fxR(n) - 0.5) * 120, Math.min(T - 10, y - 160), x, y, n * 11, col, glow, w); ctx.fillStyle = glow; ctx.beginPath(); ctx.ellipse(x, y, 34 + q * 60, 13 + q * 22, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
@@ -12394,7 +12401,7 @@ function drawStick(p, kit) {
     }
     if (p.role === 'G') {
         // Realistic angled goalie stick with wide paddle and flat blade resting on the ice!
-        const dirSign = (p.team === 'home') ? -1 : 1; // home goalie faces up (-Y), away faces down (+Y)
+        const dirSign = ((p.team === 'home') !== drawFlip) ? -1 : 1; // home goalie faces up (-Y), away faces down (+Y)
         const blockerX = p.x + 12;
         const blockerY = p.y - 14;
         const heelX = p.x + 4;
@@ -13101,22 +13108,28 @@ function drawPlayer(p, kit, isControlled) {
 }
 
 function foTagAlpha() { return gameState === 'FACEOFF' ? (introCam.active ? 1 : foEase((foVis.st - 2.5) / 0.5)) : (foVis.on && gameState === 'PLAY' ? 0 : foVis.out > 0 ? foEase((1.05 - foVis.out) / 0.45) : 1); }
-function drawNameTag(p, isControlled) {
-    const hasPuck = puck.owner === p;
-    const nearPuck = Math.hypot(p.x - puck.x, p.y - puck.y) < 175;
-    if (gameState !== 'HANDSHAKE' && !isControlled && !hasPuck && !nearPuck && p.role !== 'G') return;
-    if (gameState === 'HANDSHAKE') return;
-    const tagA = foTagAlpha(); if (tagA < 0.02) return;
-    const faceoffSplit = (gameState === 'FACEOFF' || foVis.out > 0.7) && p.team === 'home' && p.role !== 'G';
-    const topOff = faceoffSplit ? 13 : (p.isKid ? -26 : (p.isDog ? -28 : (p.role === 'G' ? -42 : -39))) - (!faceoffSplit && (p.team === 'home' ? getTeam(selectedHomeId) : getTeam(selectedAwayId)).homeKit.roman ? 7 : 0);   // above the helmet crest
-    const label = `#${p.num} ${p.iceLabel}`;
-    ctx.save(); ctx.globalAlpha = tagA;
-    ctx.font = '7px "Press Start 2P", "Press Start 2P Fallback", monospace'; ctx.textAlign = 'center';
-    ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,22,0.92)';
-    ctx.strokeText(label, p.x, p.y + topOff);
-    ctx.fillStyle = p.team === 'home' ? '#bae6fd' : '#fecaca';
-    ctx.fillText(label, p.x, p.y + topOff);
-    ctx.restore();
+let tagList = [];
+function drawNameTag(p, isControlled) { if (gameState !== 'HANDSHAKE') tagList.push(p); }
+// All name tags are drawn after the players. A tag that would cover another one moves up, down or aside
+function flushNameTags() {
+    if (!tagList.length) return;
+    ctx.save(); ctx.font = '7px "Press Start 2P", "Press Start 2P Fallback", monospace'; ctx.textAlign = 'center'; ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(8,12,22,0.92)';
+    const used = [], inMp = typeof mp !== 'undefined' && mp.active;
+    if (inMp) Object.entries(mp.playerIdxByUid).forEach(([uid, i]) => { const p = players[i]; if (p && mp.members[uid] && !p.inBox) used.push([p.x - 34, p.y - 63, p.x + 34, p.y - 48]); });
+    if (gameState === 'FACEOFF') used.push([faceoffSpot.x - 20, faceoffSpot.y - 103, faceoffSpot.x + 20, faceoffSpot.y - 73], [faceoffSpot.x - 16, faceoffSpot.y - 42, faceoffSpot.x + 46, faceoffSpot.y + 8]);   // the countdown, and the referee's hand with the puck
+    const order = tagList.map(p => ({ p, pri: (puck.owner === p ? 0 : p === players[controlledIdx] ? 1 : 2) })).sort((a, b) => a.pri - b.pri || a.p.y - b.p.y);
+    order.forEach(({ p }) => {
+        const label = `#${p.num} ${p.iceLabel}`, w = ctx.measureText(label).width + 3, T = getTeam(p.team === 'home' ? selectedHomeId : selectedAwayId);
+        const top = (p.isKid ? -26 : (p.isDog ? -28 : (p.role === 'G' ? -42 : -39))) - (T && T.homeKit && T.homeKit.roman ? 7 : 0);
+        const tries = [[0, top], [0, 15], [0, top - 10], [0, 25], [-w * 0.6, top], [w * 0.6, top], [-w * 0.6, 15], [w * 0.6, 15], [0, top - 20], [0, 35], [-w, top - 10], [w, top - 10], [-w, 25], [w, 25], [0, top - 30], [0, 45], [-w, top - 20], [w, top - 20], [0, top - 40], [0, 55]];
+        const box = ([dx, dy]) => [p.x + dx - w / 2, p.y + dy - 8, p.x + dx + w / 2, p.y + dy + 2];
+        const free = b => !used.some(u => b[0] < u[2] && b[2] > u[0] && b[1] < u[3] && b[3] > u[1]);
+        if (gameState === 'FACEOFF' && Math.abs(p.x - faceoffSpot.x) < 12) tries.splice(4, 0, [0, faceoffSpot.y - 108 - p.y]);   // a centre: straight above the countdown
+        const t = tries.find(c => free(box(c))) || tries[0]; used.push(box(t));
+        const x = p.x + t[0], y = p.y + t[1];
+        ctx.strokeText(label, x, y); ctx.fillStyle = p.team === 'home' ? '#bae6fd' : '#fecaca'; ctx.fillText(label, x, y);
+    });
+    ctx.restore(); tagList = [];
 }
 
 function foIsCentre(p) { const tx = typeof mp !== 'undefined' && mp.active && !mp.isHost ? p.x : p.foTargetX; return tx !== undefined && p.role !== 'G' && Math.abs(tx - faceoffSpot.x) < 12 && Math.hypot(p.x - faceoffSpot.x, p.y - faceoffSpot.y) < 50; }
@@ -13206,7 +13219,30 @@ function drawFaceoffPuck() {
     ctx.restore();
 }
 
+// ====== CHANGE OF ENDS ======
+// Home starts at the bottom. In period 2 everything that moves is drawn mirrored (the arena stays put) and up/down on the controls follow the screen.
+const endsSwapped = () => period === 2 && activeMode !== 'skills' && activeMode !== 'daily' && !['HANDSHAKE', 'CEREMONY', 'ZAMBONI', 'PERIOD_END', 'GAME_OVER', 'MENU', 'BRIEFING', 'SHOOTOUT'].includes(gameState);
+const viewY = () => endsSwapped() ? -1 : 1;
+let drawFlip = false, viewAim = null;
+function mirrorWorld(rf) {   // mirrors in place; calling it twice gives back the original
+    const H = RINK.H, m = o => { if (!o) return; o.y = H - o.y; if (o.vy) o.vy = -o.vy; };
+    const man = p => { m(p); p.angle = -p.angle; if (p.fallAng !== undefined) p.fallAng = -p.fallAng; if (p.spinDir) p.spinDir = -p.spinDir; };
+    if (rf) { rf.players.forEach(man); m(rf.puck); if (rf.puck.tiltAxis) rf.puck.tiltAxis = -rf.puck.tiltAxis; rf.camY = H - rf.camY; }
+    else { players.forEach(man); m(puck); puck.tiltAxis = -(puck.tiltAxis || 0); puck.trail.forEach(m); }
+    [particles, turnoverRings, iceHats, glassShards, glassBursts].forEach(l => l.forEach(m));
+    if (thrownStick.active) { m(thrownStick); thrownStick.angle = -thrownStick.angle; }
+    cameraY = H - cameraY;
+}
 function render() {
+    const rf = gameState === 'REPLAY' ? getInterpolatedReplayFrame() : null, spot = faceoffSpot;
+    viewAim = !rf && puck.owner ? computeGoalAimPoint(puck.owner) : null;
+    drawFlip = endsSwapped();
+    if (!drawFlip) return renderWorld(rf);
+    const own = rf ? { ...rf, players: rf.players.map(p => ({ ...p })), puck: { ...rf.puck } } : null;   // a replay frame is stored: work on a copy
+    mirrorWorld(own); faceoffSpot = { ...spot, y: RINK.H - spot.y }; if (viewAim) viewAim = { ...viewAim, y: RINK.H - viewAim.y };
+    try { renderWorld(own); } finally { if (!rf) mirrorWorld(null); else cameraY = RINK.H - cameraY, [particles, turnoverRings, iceHats, glassShards, glassBursts].forEach(l => l.forEach(o => { o.y = RINK.H - o.y; if (o.vy) o.vy = -o.vy; })), thrownStick.active && (thrownStick.y = RINK.H - thrownStick.y, thrownStick.angle = -thrownStick.angle); faceoffSpot = spot; }
+}
+function renderWorld(replayFrame) {
     if (gameState === 'FACEOFF' && !foVis.on) tickFaceoffScene(0);   // first picture of a new faceoff
     const container = document.getElementById('canvas-container');
     if (container) {
@@ -13272,7 +13308,7 @@ function render() {
     const visH = ch / scale;
     const minCamTop = -STAND_H;
     const maxCamTop = RINK.H + STAND_H - visH;
-    const rf = (gameState === 'REPLAY') ? getInterpolatedReplayFrame() : null;
+    const rf = replayFrame;
     const effCamY = isZamboniFullView ? RINK.CY : hsCam ? hsCam.cam.y : (introCamYOverride !== null ? introCamYOverride : (isTargetZoom ? (RINK.GL_TOP + 122) : (rf ? rf.camY : cameraY + (faceoffSpot.y - 14 - cameraY) * foK)));
     const camTop = isZamboniFullView ? (RINK.CY - visH / 2) : (maxCamTop < minCamTop ? (minCamTop + maxCamTop) / 2 : Math.max(minCamTop, Math.min(maxCamTop, effCamY - visH / 2)));
 
@@ -13481,7 +13517,7 @@ function render() {
         }
     });
 
-    if (!isZamboniFullView) drawGoalCageAndLamp(true, rf ? rf.netTop : null, rf ? rf.lampTop : null);
+    if (!isZamboniFullView) drawGoalCageAndLamp(true, drawFlip ? (rf ? rf.netBot : netBulge.bot) : (rf ? rf.netTop : null), drawFlip ? (rf ? rf.lampBot : goalLampTimer.bot > 0 ? 1 : 0) : (rf ? rf.lampTop : null));
     if ((gameState === 'ZAMBONI' || gameState === 'PERIOD_END') && zamboni.active && zamboni.phase !== 'DONE') {
         // Overhead 3/4 top-down Zamboni always oriented nose-forward in direction of travel!
         ctx.save();
@@ -13574,6 +13610,7 @@ function render() {
     drawThrownStick();
 
     // Draw broken plexiglass gaps & jagged edges between black stanchion posts
+    ctx.save(); if (drawFlip) { ctx.translate(0, RINK.H); ctx.scale(1, -1); }
     GLASS_PANELS.forEach(gp => {
         if (!brokenPanels[gp.id]) return;
         ctx.save();
@@ -13603,6 +13640,7 @@ function render() {
         }
         ctx.restore();
     });
+    ctx.restore();
     glassBursts.forEach(b => {
         const prog = 1 - b.life / b.maxLife;
         const alpha = Math.max(0, b.life / b.maxLife);
@@ -13761,6 +13799,7 @@ function render() {
         }
     }
 
+    tagList = [];
     const drawList = rf ? rf.players : players;
     const sorted = drawList.map((p, idx) => ({ p, idx })).sort((a, b) => a.p.y - b.p.y);
     if (gameState === 'HANDSHAKE') { sorted.forEach(({ p }) => drawHandshakePlayer(p, p.team === 'home' ? homeKit : awayKit)); drawHandshakeConfetti(); }
@@ -13771,6 +13810,7 @@ function render() {
         ctx.save(); ctx.translate(Math.sin(foVis.st * 5.2 + p.num) * 1.7 * a * calm, isC ? foEase((1.1 - foVis.st) / 0.35) * 1.6 : 0); pl(); ctx.restore();
     });
 
+    flushNameTags();
     if (!rf && !isZamboniFullView && ((gameState === 'FACEOFF' && !introCam.active) || (gameState === 'PLAY' && (foVis.on || foVis.out > 0)))) drawReferee();
     if (!rf && players[controlledIdx] && (gameState === 'PLAY' || gameState === 'SHOOTOUT' || gameState === 'SKILLS')) {
         if (!(chargingShot && puck.owner === players[controlledIdx])) drawPlayerStaminaBar(players[controlledIdx]);
@@ -13781,7 +13821,7 @@ function render() {
             || (chargingShot && (gameState === 'PLAY' || gameState === 'SHOOTOUT'))
             || (gameState === 'SKILLS' && skillsRun.currentEvent === 'slapshot' && skillsRun.slapCharging);
         if (showAim) {
-            const aim = computeGoalAimPoint(puck.owner);
+            const aim = viewAim;
             if (aim) {
                 let lockedTarget = null;
                 if (gameState === 'SKILLS' && skillsRun.currentEvent === 'targets') {
@@ -13874,7 +13914,7 @@ function render() {
         else { ctx.beginPath(); ctx.arc(rp.x, drawPuckY, pR, 0, Math.PI * 2); ctx.fill(); ctx.stroke(); }
     }
 
-    if (!isZamboniFullView) drawGoalCageAndLamp(false, rf ? rf.netBot : null, rf ? rf.lampBot : null);
+    if (!isZamboniFullView) drawGoalCageAndLamp(false, drawFlip ? (rf ? rf.netTop : netBulge.top) : (rf ? rf.netBot : null), drawFlip ? (rf ? rf.lampTop : goalLampTimer.top > 0 ? 1 : 0) : (rf ? rf.lampBot : null));
 
     if ((gameState === 'FACEOFF' && !introCam.active) || (gameState === 'PLAY' && (foVis.on || foVis.out > 0.87))) {
         const showZero = gameState !== 'FACEOFF' || stateTimer <= 0.16;
@@ -14047,7 +14087,7 @@ const OUT2 = {
 function pad2Send(act) {
     if (act) PAD2.seq++;
     const aimed = performance.now() - (PAD2.aimT || -1e9) < 260;
-    mp.noteInput('p2', { ix: PAD2.lx, iy: PAD2.ly, sp: PAD2.keys.KeyW ? 1 : 0, ax: aimed ? PAD2.ax : 0, ay: aimed ? PAD2.ay : 0, act: act || '', actSeq: PAD2.seq, fo: gameState === 'FACEOFF' ? stateTimer : undefined, pt: ++PAD2.pt, rt: 0, sid: 'local', ts: Date.now() });
+    mp.noteInput('p2', { ix: PAD2.lx, iy: PAD2.ly * viewY(), sp: PAD2.keys.KeyW ? 1 : 0, ax: aimed ? PAD2.ax : 0, ay: aimed ? PAD2.ay * viewY() : 0, act: act || '', actSeq: PAD2.seq, fo: gameState === 'FACEOFF' ? stateTimer : undefined, pt: ++PAD2.pt, rt: 0, sid: 'local', ts: Date.now() });
     if (mp.members.p2) mp.members.p2.lastSeen = Date.now();
 }
 function padTap(o, code) { o.press(code); setTimeout(() => o.release(code), 45); }
@@ -14124,7 +14164,7 @@ function padHold(o, b, code, now, prev) {   // a button that is held (pass, slap
 function padRightStick(o, x, y, now, r2) {
     const S = o.S, m = Math.hypot(x, y), dir = m < 0.55 ? '' : (Math.abs(y) >= Math.abs(x) * 0.8 ? (y < 0 ? 'up' : 'down') : 'side');
     if (gameState === 'FACEOFF') {   // pull the stick when the puck drops: the way you pull is the way it goes, up = shot
-        if (dir && S.rs === 'idle') { S.rs = 'used'; const f = o.team() === 'away' ? -1 : 1; S.foX = x * f; S.foY = y * f; S.foT = now + 700; padTap(o, dir === 'up' ? 'KeyD' : 'KeyS'); }
+        if (dir && S.rs === 'idle') { S.rs = 'used'; const f = (o.team() === 'away') !== endsSwapped() ? -1 : 1; S.foX = x * f; S.foY = y * f; S.foT = now + 700; padTap(o, dir === 'up' ? 'KeyD' : 'KeyS'); }
         else if (m < 0.3) S.rs = 'idle';
         return;
     }
@@ -15867,7 +15907,7 @@ const mp = {
         if (!me || puck.owner !== me || me.role === 'G' || gameState !== 'PLAY') return;
         const tip = getPlayerStickTip(me);
         const ix = (keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0) + joyInput.x;
-        const iy = (keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y;
+        const iy = ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0) + joyInput.y) * viewY();
         let ang = me.angle, spd, vz = 0;
         if (kind === 'pass') {
             const mates = players.filter(p => p.team === me.team && p.role !== 'G' && !p.inBox && p !== me && p.stun <= 0);
@@ -17150,11 +17190,11 @@ const mp = {
         this.lastInputSendAt = now;
         if (this.pendingAct && (now - this.lastActionAt) > 280) this.pendingAct = '';
         const ix = Math.max(-1, Math.min(1, ((keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0)) + joyInput.x));
-        const iy = Math.max(-1, Math.min(1, ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0)) + joyInput.y));
+        const iy = Math.max(-1, Math.min(1, (((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0)) + joyInput.y) * viewY()));
         const payload = {
             ix: Math.round(ix * 100) / 100,
             iy: Math.round(iy * 100) / 100,
-            sp: keys['KeyW'] ? 1 : 0, ax: passAimNow() ? Math.round(passAim.x * 100) / 100 : undefined, ay: passAimNow() ? Math.round(passAim.y * 100) / 100 : undefined,
+            sp: keys['KeyW'] ? 1 : 0, ax: passAimNow() ? Math.round(passAim.x * 100) / 100 : undefined, ay: passAimNow() ? Math.round(passAim.y * viewY() * 100) / 100 : undefined,
             inSeq: this.localInputSeq,
             actSeq: this.actSeq,
             act: this.pendingAct || '', fo: this.pendingAct ? this.pendingFo : undefined, sid: this.sid,
@@ -17374,7 +17414,7 @@ const mp = {
         const canPredictMe = !!(gameState === 'PLAY' && !st.hp && myPredPlayer && !myPredPlayer.inBox && myPredPlayer.stun <= 0 && myPredPlayer.role !== 'G');
         if (canPredictMe) {
             const pIx = Math.max(-1, Math.min(1, ((keys['ArrowRight'] ? 1 : 0) - (keys['ArrowLeft'] ? 1 : 0)) + joyInput.x));
-            const pIy = Math.max(-1, Math.min(1, ((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0)) + joyInput.y));
+            const pIy = Math.max(-1, Math.min(1, (((keys['ArrowDown'] ? 1 : 0) - (keys['ArrowUp'] ? 1 : 0)) + joyInput.y) * viewY()));
             const wantsSpr = !!keys['KeyW'];
             this.localInputSeq++;
             // Store sprint state BEFORE this input is applied, so reconciliation can replay from it
