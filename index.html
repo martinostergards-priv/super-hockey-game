@@ -1314,6 +1314,9 @@ body.idle-cursor,body.idle-cursor *{cursor:none!important}
 #fs-btn{display:none;margin-left:8px}
 #start-screen.more-below::after{content:''}
 #start-screen.more-below .start-cta-stack::before{content:'▼';display:block;margin-bottom:4px;font-size:var(--fs-s);line-height:1;color:#fecb00;text-shadow:0 2px 0 #000}
+#pause-diff{width:min(620px,100%);margin:6px auto 4px}
+#pause-diff.hidden{display:none}
+@media (max-height:460px){.pause-icon-box{display:none}#pause-diff{flex-wrap:nowrap;margin:2px auto}#pause-rules{margin:2px 0 4px}}
 #pause-rules{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 10px}
 #pause-rules .rule-off{opacity:.55}
 #start-screen .start-cta-stack:has(#start-btn.hidden):has(#saved-cup-hint.hidden){display:none}
@@ -2579,6 +2582,7 @@ body.gp-active #mobile-controls{display:none!important}
                 <span class="pause-bar"></span>
             </div>
             <button type="button" class="retro-btn hero-start-btn" id="resume-btn">FORTSÄTT SPELA</button>
+            <div class="difficulty-options" id="pause-diff"><button type="button" class="diff-btn" data-diff="beginner">NYBÖRJARE</button><button type="button" class="diff-btn" data-diff="easy">LÄTT</button><button type="button" class="diff-btn" data-diff="medium">MEDEL</button><button type="button" class="diff-btn" data-diff="hard">SVÅR</button><button type="button" class="diff-btn" data-diff="expert">EXPERT</button></div>
             <div id="pause-rules"><button type="button" class="retro-btn compact-hs-btn" data-rule="pen"></button><button type="button" class="retro-btn compact-hs-btn" data-rule="off"></button><button type="button" class="retro-btn compact-hs-btn" data-rule="ice"></button><button type="button" class="retro-btn compact-hs-btn" id="pause-missions-toggle-btn">UPPDRAG: AV</button></div>
             <button type="button" class="retro-btn compact-hs-btn" id="quit-to-menu-btn">AVSLUTA MATCH</button>
             <div id="pad-help"></div>
@@ -3577,6 +3581,8 @@ const TEAMS = [
 let selectedHomeId = 'gedin';
 let selectedAwayId = 'swe';
 let currentDifficulty = 'medium';
+const DIFF_ORDER = Object.keys(DIFFS);
+let recordDiff = 'medium', missionDiff = 'medium';   // the level can change in the pause: records count on the lowest level played, missions keep the level they were made for
 
 function getTeam(id) { return TEAMS.find(t => t.id === id) || TEAMS[0]; }
 function hexToRgb(hex) {
@@ -3752,7 +3758,7 @@ function resetMissions() {
     homePassChain = 0;
     matchGoalsLog = [];
     matchStats = { goals: 0, assists: 0, passes: 0, shots: 0, checks: 0, crossOneTimerGoals: 0, chainGoals: 0 };
-    matchMissions = createMissions(currentDifficulty);
+    missionDiff = currentDifficulty; matchMissions = createMissions(currentDifficulty);
     renderAllMissions();
 }
 
@@ -3801,7 +3807,7 @@ function renderAllMissions() {
         const cur = Math.min(m.target, m.get());
         return `<div class="mission-row ${m.done ? 'done' : ''}"><span>${m.text}</span><span class="mission-count-val">${m.done ? `✓ ${m.target}/${m.target}` : `${cur}/${m.target}`}</span></div>`;
     }).join('');
-    const chainReq = getChainTargetForDiff(currentDifficulty);
+    const chainReq = getChainTargetForDiff(missionDiff);
     const chainPill = `<div class="live-mission-pill chain-pill"><span>KEDJA:</span><span class="live-mission-count">${(typeof passChainByTeam !== 'undefined' ? passChainByTeam.home : 0)}/${chainReq} PASS</span></div>`;
     const liveHtml = chainPill + matchMissions.map(m => {
         const cur = Math.min(m.target, m.get());
@@ -3852,9 +3858,9 @@ function prepareMatchRecordCheck() {
         completed, goals: matchStats.goals, assists: matchStats.assists,
         time: Math.max(1, Math.round(matchElapsed)), team: getTeam(selectedHomeId).abbr
     };
-    const qM = checkQualification(currentDifficulty, 'missions', payload);
-    const qG = checkQualification(currentDifficulty, 'goals', payload);
-    const qA = checkQualification(currentDifficulty, 'assists', payload);
+    const qM = checkQualification(recordDiff, 'missions', payload);
+    const qG = checkQualification(recordDiff, 'goals', payload);
+    const qA = checkQualification(recordDiff, 'assists', payload);
     const entryBox = document.getElementById('highscore-entry-box');
     const savedBox = document.getElementById('hs-saved-feedback');
     if (savedBox) savedBox.classList.add('hidden');
@@ -3882,7 +3888,7 @@ function submitPendingHighscore() {
     const rawName = (document.getElementById('hs-name-input').value || '').trim().toUpperCase();
     const name = (rawName || 'SPELARE').slice(0, 10);
     try { localStorage.setItem('retro_hockey_last_name', name); } catch (e) {}
-    const d = currentDifficulty;
+    const d = recordDiff;
     const qM = checkQualification(d, 'missions', pendingRecordPayload);
     const qG = checkQualification(d, 'goals', pendingRecordPayload);
     const qA = checkQualification(d, 'assists', pendingRecordPayload);
@@ -5289,13 +5295,19 @@ function setDifficulty(diff) {
         document.getElementById('briefing-diff-label').textContent = `${h.abbr} VS ${a.abbr}`;
         resetMissions();
     }
+}
+document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => {   // only a press on a level button changes the remembered level and the level of a cup in progress
+    const diff = btn.dataset.diff;
+    sound.playClick(); setDifficulty(diff); savePrefs({ diff });
+    if (gameState === 'PAUSED') {
+        if (DIFF_ORDER.indexOf(diff) < DIFF_ORDER.indexOf(recordDiff)) recordDiff = diff;
+        if (typeof mp !== 'undefined' && mp.active && mp.isHost && !mp.local) mp.pushHostSettings();
+    }
     if (activeMode === 'cup' && cupState && !cupState.finished) {
-        cupState.difficulty = diff;
-        saveCupState();
+        cupState.difficulty = diff; saveCupState();
         if (!document.getElementById('cup-screen').classList.contains('hidden')) renderCupScreen();
     }
-}
-document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('click', () => { sound.playClick(); setDifficulty(btn.dataset.diff); if (activeMode === 'match') savePrefs({ diff: btn.dataset.diff }); }));
+}));
 
 function openBriefingHSPopup() {
     sound.playClick();
@@ -9209,7 +9221,7 @@ function triggerGoalScored(scoringTeam, isOwnGoal = false, ownGoalPlayer = null)
         if (a1 && a1.team === 'home') matchStats.assists++;
         if (a2 && a2.team === 'home') matchStats.assists++;
         if (currentShotIsCrossOT) matchStats.crossOneTimerGoals++;
-        const reqChain = getChainTargetForDiff(currentDifficulty);
+        const reqChain = getChainTargetForDiff(missionDiff);
         if (Math.max(passChainByTeam.home || 0, currentShotChainCount) >= reqChain) matchStats.chainGoals++;
         checkMissions();
     }
@@ -14456,7 +14468,7 @@ function beginMatch() {
     sound.playClick();
     document.body.classList.remove('on-start-screen');
     document.body.classList.remove('on-menu-overlay');
-    period = 1; timeLeft = PERIOD_LEN;
+    period = 1; timeLeft = PERIOD_LEN; recordDiff = currentDifficulty;
     lastPassByTeam = { home: { stamp: -10, targetId: null, cross: false }, away: { stamp: -10, targetId: null, cross: false } };
     if (typeof mp !== 'undefined' && mp.hideClientPauseBlocked) mp.hideClientPauseBlocked();
     brokenPanels = {}; glassShards = []; glassBursts = []; replayFrames = [];
@@ -14500,6 +14512,7 @@ function pauseGame() {
     const pmBtn = document.getElementById('pause-missions-toggle-btn');
     if (pmBtn) pmBtn.classList.toggle('hidden', activeMode !== 'match' || prevGameState === 'SHOOTOUT');
     updatePauseRules();
+    document.getElementById('pause-diff').classList.toggle('hidden', activeMode === 'daily');   // the challenge has its own level
     const noRules = activeMode === 'skills' || activeMode === 'daily' || prevGameState === 'SHOOTOUT' || (typeof mp !== 'undefined' && mp.active && !mp.isHost);
     document.querySelectorAll('#pause-rules [data-rule]').forEach(b => b.classList.toggle('hidden', noRules));
     const qBtn = document.getElementById('quit-to-menu-btn');
@@ -14640,7 +14653,7 @@ function showEndModal(title, btnLabel, isAbandoned = false) {
         if (typeof mp !== 'undefined' && mp.active && mp.isHost) fbTracker.updateMpMatchLog(gameState === 'GAME_OVER');
         fbTracker.syncNow('match_end');
     }
-    activeModalDiff = currentDifficulty;
+    activeModalDiff = recordDiff;
     document.querySelectorAll('#hs-diff-tabs .hs-diff-btn').forEach(b => b.classList.toggle('pause-active', b.dataset.hsDiff === activeModalDiff));
     if (gameState === 'GAME_OVER' || isAbandoned) prepareMatchRecordCheck();
     else document.getElementById('highscore-entry-box').classList.add('hidden');
