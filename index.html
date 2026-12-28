@@ -1314,11 +1314,26 @@ body.idle-cursor,body.idle-cursor *{cursor:none!important}
 #fs-btn{display:none;margin-left:8px}
 #start-screen.more-below::after{content:''}
 #start-screen.more-below .start-cta-stack::before{content:'▼';display:block;margin-bottom:4px;font-size:var(--fs-s);line-height:1;color:#fecb00;text-shadow:0 2px 0 #000}
-#pause-diff{width:min(620px,100%);margin:6px auto 4px}
-#pause-diff.hidden{display:none}
-@media (max-height:460px){.pause-icon-box{display:none}#pause-diff{flex-wrap:nowrap;margin:2px auto}#pause-rules{margin:2px 0 4px}}
-#pause-rules{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:4px 0 10px}
-#pause-rules .rule-off{opacity:.55}
+#offline-ready{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9998;pointer-events:none;background:rgba(10,16,28,.92);border:1px solid rgba(148,170,205,.35);border-radius:10px;padding:10px 16px;color:#cbd5e1;font-family:'Press Start 2P','Press Start 2P Fallback',monospace;font-size:var(--fs-b);white-space:nowrap}
+/* the settings in the pause: one quiet panel, only the choices light up */
+#pause-set{width:min(600px,96%);padding:6px;border-radius:12px;background:rgba(10,16,28,.74);border:1px solid rgba(148,170,205,.22);box-sizing:border-box}
+#pause-diff{display:flex;flex-wrap:nowrap;gap:2px;margin:0}
+#pause-diff.hidden,#pause-diff-note.hidden{display:none}
+#pause-rules{display:flex;flex-wrap:nowrap;gap:2px;margin:6px 0 0;padding-top:6px;border-top:1px solid rgba(148,170,205,.16)}
+#pause-diff.hidden~#pause-rules{margin-top:0;padding-top:0;border-top:0}
+#pause-set .diff-btn,#pause-set .retro-btn{flex:1 1 0;min-width:0!important;width:auto;min-height:36px;margin:0;padding:8px 4px!important;background:none!important;border:0!important;border-radius:8px;box-shadow:none!important;transform:none;color:#a9b7cd!important;font-size:var(--fs-b);text-shadow:none!important;white-space:nowrap}
+#pause-set .diff-btn:hover,#pause-set .retro-btn:hover{background:rgba(148,170,205,.10)!important;color:#fff!important}
+#pause-set .diff-btn.selected{background:rgba(148,170,205,.18)!important;color:#ffe047!important}
+#pause-rules:not(:has(button:not(.hidden))),#pause-diff.hidden~#pause-rules:not(:has(button:not(.hidden))),#pause-set:has(#pause-diff.hidden):not(:has(#pause-rules button:not(.hidden))){display:none}
+#pause-set .retro-btn{flex:1 1 auto}
+#pause-rules i{font-style:normal;color:#ffe047}
+#pause-rules .rule-off,#pause-rules .rule-off i{color:#6f7d95!important}
+#pause-diff-note{color:#ffe047;font-size:var(--fs-s);line-height:1.5;text-align:center;padding:7px 6px 3px}
+#pause-screen #quit-to-menu-btn:not(.armed){background:rgba(10,16,28,.74)!important;border:1px solid rgba(148,170,205,.22)!important;border-radius:10px;box-shadow:none!important;color:#a9b7cd!important;text-shadow:none!important}
+#pause-screen #quit-to-menu-btn:not(.armed):hover{color:#fff!important;border-color:rgba(148,170,205,.5)!important}
+@media (pointer:coarse){#pause-set .diff-btn,#pause-set .retro-btn{min-height:42px}#pause-screen #quit-to-menu-btn{min-height:40px}}
+@media (max-width:480px){#pause-rules{flex-wrap:wrap}#pause-set .retro-btn{flex:1 1 40%;font-size:var(--fs-m)}}
+@media (max-height:460px){.pause-icon-box{display:none}#pause-set{padding:4px}#pause-set .diff-btn,#pause-set .retro-btn{min-height:32px}#pause-rules{margin-top:4px;padding-top:4px}#pause-diff-note{padding:3px 6px 0}}
 #start-screen .start-cta-stack:has(#start-btn.hidden):has(#saved-cup-hint.hidden){display:none}
 #quit-to-menu-btn.armed{background:linear-gradient(180deg,#ff5a5a,#c81e1e);color:#fff;border-color:#fff}
 #start-screen .start-cta-stack{position:sticky;bottom:0;z-index:6;align-self:stretch;padding:8px 0 10px}
@@ -2582,8 +2597,11 @@ body.gp-active #mobile-controls{display:none!important}
                 <span class="pause-bar"></span>
             </div>
             <button type="button" class="retro-btn hero-start-btn" id="resume-btn">FORTSÄTT SPELA</button>
+            <div id="pause-set">
             <div class="difficulty-options" id="pause-diff"><button type="button" class="diff-btn" data-diff="beginner">NYBÖRJARE</button><button type="button" class="diff-btn" data-diff="easy">LÄTT</button><button type="button" class="diff-btn" data-diff="medium">MEDEL</button><button type="button" class="diff-btn" data-diff="hard">SVÅR</button><button type="button" class="diff-btn" data-diff="expert">EXPERT</button></div>
+            <div id="pause-diff-note" class="hidden">Nivån är bytt. Matchen räknas inte till rekorden.</div>
             <div id="pause-rules"><button type="button" class="retro-btn compact-hs-btn" data-rule="pen"></button><button type="button" class="retro-btn compact-hs-btn" data-rule="off"></button><button type="button" class="retro-btn compact-hs-btn" data-rule="ice"></button><button type="button" class="retro-btn compact-hs-btn" id="pause-missions-toggle-btn">UPPDRAG: AV</button></div>
+            </div>
             <button type="button" class="retro-btn compact-hs-btn" id="quit-to-menu-btn">AVSLUTA MATCH</button>
             <div id="pad-help"></div>
 
@@ -3189,7 +3207,7 @@ let matchPlayerGoals = {};
 let introCam = { active: false, t: 0, dur: 4.0 };
 let periodEndDelayTimer = 0;
 function buildRealisticZamboniPath() {
-    // Clockwise, the way the owner drew it: out of the gate, a small circle, one big lap along the boards,
+    // Clockwise, the way the owner drew it: out of the gate, a small circle (dry: the water goes on at the end of it), two big laps along the boards,
     // then lengthwise passes crease to crease - the centre first, then alternating next to the board lap and
     // on the far side of the centre strip, working towards each other - and finally straight back to the gate (fast).
     // All turns are wide: an ice resurfacer cannot turn sharply.
@@ -3219,23 +3237,30 @@ function buildRealisticZamboniPath() {
     addLine(8, 154, 8);
     addCubic(120, 154, 250, B + 6, RINK.CX, B + 6, 16);
     addArc(RINK.CX, circCY, circR, -Math.PI / 2, Math.PI * 1.5, 80);
-    // 2. then one big lap along the boards
-    addLine(W - 105, B, 12);
-    addArc(W - 105, 105, CR, -Math.PI / 2, 0, 10);
-    addLine(W - B, H - 105, 24);
-    addArc(W - 105, H - 105, CR, 0, Math.PI / 2, 10);
-    addLine(105, H - B, 14);
-    addArc(105, H - 105, CR, Math.PI / 2, Math.PI, 10);
-    addLine(B, 105, 24);
-    addArc(105, 105, CR, Math.PI, Math.PI * 1.5, 10);
-    // 3. swing into the middle: centre pass from crease to crease
+    const wetFrom = pts.length - 24;                      // the last third of the circle
+    // 2. then two big laps along the boards, the second one a full track further in
+    const B2 = B + 74, lap = (b, r) => {
+        addLine(W - b - r, b, 12);
+        addArc(W - b - r, b + r, r, -Math.PI / 2, 0, 10);
+        addLine(W - b, H - b - r, 24);
+        addArc(W - b - r, H - b - r, r, 0, Math.PI / 2, 10);
+        addLine(b + r, H - b, 14);
+        addArc(b + r, H - b - r, r, Math.PI / 2, Math.PI, 10);
+        addLine(b, b + r, 24);
+        addArc(b + r, b + r, r, Math.PI, Math.PI * 1.5, 10);
+    };
+    lap(B, CR);
     lane = 1;
+    addCubic(230, B, 270, B2, RINK.CX + 40, B2, 16);
+    lap(B2, 42);
+    // 3. swing into the middle: centre pass from crease to crease
+    lane = 2;
     const xc = RINK.CX;
-    addLine(xc - 80, B, 10);
-    addArc(xc - 80, B + 80, 80, -Math.PI / 2, 0, 10);
+    addLine(xc - 80, B2, 10);
+    addArc(xc - 80, B2 + 80, 80, -Math.PI / 2, 0, 10);
     addLine(xc, yBot, 26);
     // 4. alternate: next to the board lap (going up), far side of the centre strip (going down) ... meeting in between
-    const order = [130, 475, 215, 560, 300, 645];
+    const order = [210, 480, 300, 570];                    // the two laps have done the rest
     let x = xc, down = true;
     order.forEach(nx => {
         lane++;
@@ -3268,7 +3293,7 @@ function buildRealisticZamboniPath() {
 
     const cum = [0];
     for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y));
-    return { pts, cum, total: cum[cum.length - 1] };
+    return { pts, cum, total: cum[cum.length - 1], wet: cum[wetFrom] };
 }
 const ZAMBONI_PATH = buildRealisticZamboniPath();
 function zamboniHeadingAt(dist) {
@@ -3314,7 +3339,7 @@ function updateZamboni(dt) {
         while (da < -Math.PI) da += Math.PI * 2;
         zamboni.angle += da * Math.min(1, dt * 10.5);
         zamboni.x = zx; zamboni.y = zy;
-        if (zx > 10 && zx < RINK.W - 10 && zy > 10 && zy < RINK.H - 10) {
+        if (zamboni.dist >= zp.wet && zx > 10 && zx < RINK.W - 10 && zy > 10 && zy < RINK.H - 10) {
             const rearX = zx - Math.cos(zamboni.angle) * 24;
             const rearY = zy - Math.sin(zamboni.angle) * 24;
             if (zamboni.trail.length > 0) {
@@ -3403,7 +3428,7 @@ function carveZamboniTrack(x0, y0, x1, y1) {
     zc.save();
     zc.globalCompositeOperation = 'destination-out';
     // Full Zamboni conditioner width (matches 68 * 1.24 = ~85px scraper bar!)
-    zc.lineWidth = 88;
+    zc.lineWidth = 92;
     zc.lineCap = 'round';
     zc.lineJoin = 'round';
     zc.strokeStyle = 'rgba(0,0,0,1)';
@@ -3581,8 +3606,8 @@ const TEAMS = [
 let selectedHomeId = 'gedin';
 let selectedAwayId = 'swe';
 let currentDifficulty = 'medium';
-const DIFF_ORDER = Object.keys(DIFFS);
-let recordDiff = 'medium', missionDiff = 'medium';   // the level can change in the pause: records count on the lowest level played, missions keep the level they were made for
+let recordDiff = 'medium', levelMixed = false;   // the level the match started on, and whether it has been played on another one too: then it can't set records
+let missionDiff = 'medium';   // missions keep the level they were made for
 
 function getTeam(id) { return TEAMS.find(t => t.id === id) || TEAMS[0]; }
 function hexToRgb(hex) {
@@ -3773,7 +3798,7 @@ function applyMissionsEnabledUI(enabled) {
         b.classList.toggle('warn-off', !isOn && !missionsEnabled);
     });
     const pBtn = document.getElementById('pause-missions-toggle-btn');
-    if (pBtn) { pBtn.textContent = missionsEnabled ? 'UPPDRAG: PÅ' : 'UPPDRAG: AV'; pBtn.classList.toggle('rule-off', !missionsEnabled); }
+    if (pBtn) { pBtn.innerHTML = `UPPDRAG: <i>${missionsEnabled ? 'PÅ' : 'AV'}</i>`; pBtn.classList.toggle('rule-off', !missionsEnabled); }
     const bBox = document.getElementById('briefing-missions-box');
     if (bBox) bBox.classList.toggle('hidden', !missionsEnabled);
     const liveHud = document.getElementById('live-missions-hud');
@@ -3852,7 +3877,7 @@ function renderHSTable(tbodyId, valColId, titleId, diff, cat) {
     }).join('');
 }
 function prepareMatchRecordCheck() {
-    if (mp.local) { document.getElementById('highscore-entry-box').classList.add('hidden'); return; }   // two players: no personal records
+    if (mp.local || levelMixed) { pendingRecordPayload = null; document.getElementById('highscore-entry-box').classList.add('hidden'); return; }   // two players, or the level was changed: no records
     const completed = matchMissions.filter(m => m.done).length;
     const payload = {
         completed, goals: matchStats.goals, assists: matchStats.assists,
@@ -5171,6 +5196,7 @@ function restoreChoices() {   // new random teams, but the level and the rules a
     randomizeTeams();
     const p = loadPrefs(), on = k => { try { return localStorage.getItem(k) !== 'off'; } catch (e) { return true; } };
     if (p.diff) setDifficulty(p.diff);
+    applyPeriodLenUI(p.plen || 90);
     offsideEnabled = on('super_hockey_offside'); icingEnabled = on('super_hockey_icing');
     applyPenaltiesUI(on('super_hockey_penalties'));
 }
@@ -5282,6 +5308,15 @@ function swapTeams() {   // VS on the start page: home and away change places
     vs.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); swapTeams(); } });
 }
 
+// Play without internet: sw.js saves the game on the device (only when it is opened from a web address)
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+    navigator.serviceWorker.register('sw.js?p=' + encodeURIComponent(location.pathname)).then(() => navigator.serviceWorker.ready).then(() => {
+        if (loadPrefs().offlineReady) return;
+        savePrefs({ offlineReady: 1 });
+        const el = document.createElement('div'); el.id = 'offline-ready'; el.textContent = 'Klart att spela utan internet'; document.body.appendChild(el);
+        setTimeout(() => el.remove(), 5000);
+    }).catch(() => {});
+}
 let activeBriefingDiff = 'medium';
 function setDifficulty(diff) {
     if (!DIFFS[diff]) return;
@@ -5300,7 +5335,7 @@ document.querySelectorAll('.diff-btn').forEach(btn => btn.addEventListener('clic
     const diff = btn.dataset.diff;
     sound.playClick(); setDifficulty(diff); savePrefs({ diff });
     if (gameState === 'PAUSED') {
-        if (DIFF_ORDER.indexOf(diff) < DIFF_ORDER.indexOf(recordDiff)) recordDiff = diff;
+        updateLevelNote();
         if (typeof mp !== 'undefined' && mp.active && mp.isHost && !mp.local) mp.pushHostSettings();
     }
     if (activeMode === 'cup' && cupState && !cupState.finished) {
@@ -8974,7 +9009,7 @@ function handleActionRelease(code) {
 window.addEventListener('keydown', e => {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-    if (e.repeat) return;
+    if (e.repeat || e.metaKey || e.ctrlKey) return;   // Cmd shortcuts never send a key-up on Mac: the key would stay down
     if (e.code === 'KeyF' && !e.metaKey && !e.ctrlKey) { toggleFullscreen(); return; }
     if (!keys[e.code]) { keys[e.code] = true; handleActionPress(e.code); }
 });
@@ -9073,8 +9108,21 @@ function triggerKnockdown(victim, nx, ny, fromBodyCheck = false) {
     }
 }
 
+function offsideWhistle(team) {
+    whistleReason = 'offside';
+    sound.playWhistle(); showToast('OFFSIDE', 1.6, true); if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('offside');
+    whistlePauseTimer = 1.15;
+    whistleNextDot = team === 'home'
+        ? { x: puck.x < RINK.CX ? RINK.CX - RINK.FO_X : RINK.CX + RINK.FO_X, y: RINK.BL_TOP + 34 }
+        : { x: puck.x < RINK.CX ? RINK.CX - RINK.FO_X : RINK.CX + RINK.FO_X, y: RINK.BL_BOT - 34 };
+    if (delayedOffside) { delayedOffside = null; delayedOffsideTouch = false; updatePPHud(); }
+    gameState = 'WHISTLE'; puckZoneState.prevY = puck.y;
+}
 function triggerGoalScored(scoringTeam, isOwnGoal = false, ownGoalPlayer = null) {
     if (gameState !== 'PLAY') return;
+    // A team with a delayed offside or a delayed penalty against it can't score. Only the other team can put the puck in its own net
+    if (!isOwnGoal && offsideEnabled && delayedOffside && delayedOffside.team === scoringTeam) { clearChargeState(); offsideWhistle(scoringTeam); return; }
+    if (!isOwnGoal && delayedPenalty && delayedPenalty.team === scoringTeam) { executeDelayedPenalty(); return; }
     restorePulledGoalie();
     clearChargeState();
     score[scoringTeam]++;
@@ -9199,8 +9247,9 @@ function triggerGoalScored(scoringTeam, isOwnGoal = false, ownGoalPlayer = null)
         assist: assistLine,
         period
     });
+    const conceded = scoringTeam === 'home' ? 'away' : 'home', endsPenalty = getActivePenalties(conceded).length > getActivePenalties(scoringTeam).length;
     clearOldestPenaltyOnGoal(scoringTeam);
-    if (delayedPenalty && delayedPenalty.team !== scoringTeam) { delayedPenalty = null; updatePPHud(); }
+    if (delayedPenalty && delayedPenalty.team !== scoringTeam && !endsPenalty) { delayedPenalty = null; updatePPHud(); }   // already short-handed: the old penalty ends and the new one is served
 
     if (typeof fbTracker !== 'undefined') {
         fbTracker.updateMatchLog(false, false);
@@ -9823,6 +9872,7 @@ function update(dt) {
     if (gameState === 'WHISTLE') {
         whistlePauseTimer -= dt;
         if (whistlePauseTimer <= 0) {
+            if (delayedPenalty) { executeDelayedPenalty(); return; }   // any stop in play: the penalty is called now
             startFaceoff(whistleNextDot || FO_DOTS.CENTER);
         }
         return;
@@ -10373,7 +10423,7 @@ function update(dt) {
         if (stateTimer <= 0) {
             document.getElementById('goal-banner').classList.add('hidden');
             if (activeMode === 'daily' && dailyRun && dailyRun.pendingFinish) { finishDailyChallenge(); return; }
-            startFaceoff(FO_DOTS.CENTER);
+            startPeriodOpeningFaceoff();   // also calls a penalty that is still waiting
         }
         return;
     }
@@ -10898,16 +10948,6 @@ function update(dt) {
         const prevPY = puckZoneState.prevY;
         const attTeam = puck.owner ? puck.owner.team : puck.lastTeam;
         if (offsideEnabled) {
-            const offsideWhistle = (team) => {
-                whistleReason = 'offside';
-                sound.playWhistle(); showToast('OFFSIDE', 1.6, true); if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx('offside');
-                whistlePauseTimer = 1.15;
-                whistleNextDot = team === 'home'
-                    ? { x: puck.x < RINK.CX ? RINK.CX - RINK.FO_X : RINK.CX + RINK.FO_X, y: RINK.BL_TOP + 34 }
-                    : { x: puck.x < RINK.CX ? RINK.CX - RINK.FO_X : RINK.CX + RINK.FO_X, y: RINK.BL_BOT - 34 };
-                if (delayedOffside) { delayedOffside = null; delayedOffsideTouch = false; updatePPHud(); }
-                gameState = 'WHISTLE'; puckZoneState.prevY = puck.y;
-            };
             const inZone = (team, y) => team === 'home' ? y < RINK.BL_TOP - 14 : y > RINK.BL_BOT + 14;
             const entered = attTeam === 'home' ? (prevPY >= RINK.BL_TOP && puck.y < RINK.BL_TOP)
                           : (attTeam === 'away' ? (prevPY <= RINK.BL_BOT && puck.y > RINK.BL_BOT) : false);
@@ -14468,7 +14508,7 @@ function beginMatch() {
     sound.playClick();
     document.body.classList.remove('on-start-screen');
     document.body.classList.remove('on-menu-overlay');
-    period = 1; timeLeft = PERIOD_LEN; recordDiff = currentDifficulty;
+    period = 1; timeLeft = PERIOD_LEN; recordDiff = currentDifficulty; levelMixed = false;
     lastPassByTeam = { home: { stamp: -10, targetId: null, cross: false }, away: { stamp: -10, targetId: null, cross: false } };
     if (typeof mp !== 'undefined' && mp.hideClientPauseBlocked) mp.hideClientPauseBlocked();
     brokenPanels = {}; glassShards = []; glassBursts = []; replayFrames = [];
@@ -14512,6 +14552,7 @@ function pauseGame() {
     const pmBtn = document.getElementById('pause-missions-toggle-btn');
     if (pmBtn) pmBtn.classList.toggle('hidden', activeMode !== 'match' || prevGameState === 'SHOOTOUT');
     updatePauseRules();
+    updateLevelNote();
     document.getElementById('pause-diff').classList.toggle('hidden', activeMode === 'daily');   // the challenge has its own level
     const noRules = activeMode === 'skills' || activeMode === 'daily' || prevGameState === 'SHOOTOUT' || (typeof mp !== 'undefined' && mp.active && !mp.isHost);
     document.querySelectorAll('#pause-rules [data-rule]').forEach(b => b.classList.toggle('hidden', noRules));
@@ -14520,8 +14561,13 @@ function pauseGame() {
     document.getElementById('pause-screen').classList.remove('hidden');
 }
 
+function updateLevelNote() {   // only where the records are kept per level
+    const counts = (activeMode === 'match' || activeMode === 'mp') && !(typeof mp !== 'undefined' && mp.local);
+    document.getElementById('pause-diff-note').classList.toggle('hidden', !counts || !(levelMixed || currentDifficulty !== recordDiff));
+}
 function resumeGame() {
     if (gameState !== 'PAUSED') return;
+    if (currentDifficulty !== recordDiff) levelMixed = true;
     gameState = prevGameState;
     document.body.classList.remove('on-menu-overlay');
     document.getElementById('pause-btn').classList.remove('pause-active');
@@ -14733,9 +14779,9 @@ function updateStartScreenModeUI() {
     const hintEl = document.getElementById('saved-cup-hint');
     if (isCup && hasActiveCup) {
         const uTeam = getTeam(savedCup.userTeamId);
-        const rNames = ['Kvartsfinal', 'Semifinal', 'Final'];
+        const stage = savedCup.phase === 'GROUP' ? `Gruppspel, match ${savedCup.groupMatchIdx + 1} av 2` : savedCup.phase === 'BRONZE' ? 'Bronsmatch' : ['Semifinal', 'Final'][savedCup.roundIdx];
         const tsStr = formatCupLastPlayed(savedCup.lastPlayed);
-        hintEl.textContent = `${uTeam.abbr} • ${rNames[savedCup.roundIdx]}${tsStr ? ' • Senast spelad ' + tsStr : ''}`;
+        hintEl.textContent = `${uTeam.abbr} • ${stage}${tsStr ? ' • Senast spelad ' + tsStr : ''}`;
         hintEl.classList.remove('hidden');
     } else {
         hintEl.classList.add('hidden');
@@ -14766,7 +14812,7 @@ function applyPeriodLenUI(len) {
 function rememberPenalties() { try { localStorage.setItem('super_hockey_penalties', penaltiesEnabled ? 'on' : 'off'); } catch (e) {} }
 function updatePauseRules() {
     const on = { pen: penaltiesEnabled, off: offsideEnabled, ice: icingEnabled }, name = { pen: 'UTVISNING', off: 'OFFSIDE', ice: 'ICING' };
-    document.querySelectorAll('#pause-rules [data-rule]').forEach(b => { const k = b.dataset.rule; b.textContent = `${name[k]}: ${on[k] ? 'PÅ' : 'AV'}`; b.classList.toggle('rule-off', !on[k]); });
+    document.querySelectorAll('#pause-rules [data-rule]').forEach(b => { const k = b.dataset.rule; b.innerHTML = `${name[k]}: <i>${on[k] ? 'PÅ' : 'AV'}</i>`; b.classList.toggle('rule-off', !on[k]); });
 }
 function setRuleInMatch(rule, on) {   // takes effect at once, also for whatever is already going on
     if (rule === 'pen') {
@@ -14826,6 +14872,7 @@ document.querySelectorAll('.period-len-btn').forEach(btn => {
     btn.addEventListener('click', () => {
         sound.playClick();
         applyPeriodLenUI(parseInt(btn.dataset.plen, 10) || 90);
+        if (activeMode !== 'cup') savePrefs({ plen: PERIOD_LEN });   // a cup keeps its own length
         if (activeMode === 'cup' && cupState && !cupState.finished) {
             cupState.periodLen = PERIOD_LEN;
             saveCupState();
@@ -16324,7 +16371,7 @@ const mp = {
             const code = (codeInp ? codeInp.value : '').replace(/[^0-9]/g, '').slice(0, 4);
             if (code.length !== 4) { setErr('Skriv in en 4-siffrig rumskod!'); return; }
             getEnteredName();
-            this.joinRoom(code).catch(err => setErr(err.message || 'Hittade inte rummet.'));
+            this.joinRoom(code).catch(err => setErr(/fetch|network|load failed/i.test(err && err.message || '') ? 'Ingen anslutning. Kontrollera nätet och försök igen.' : (err && err.message) || 'Hittade inte rummet.'));
         };
         if (joinBtn) joinBtn.addEventListener('click', doJoin);
         if (codeInp) codeInp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doJoin(); } });
@@ -16687,6 +16734,7 @@ const mp = {
     },
 
     startClientMatch() {
+        recordDiff = currentDifficulty; levelMixed = false;
         this.hideClientPauseBlocked();
         this.placeTeamPanel(false);
         document.getElementById('mp-lobby-screen').classList.add('hidden');
@@ -17355,6 +17403,7 @@ const mp = {
             fs: gsOut === 'FACEOFF' || foVis.out > 0 ? [Math.round(faceoffSpot.x), Math.round(faceoffSpot.y)] : undefined,
             tm: [selectedHomeId, selectedAwayId],
             pn: ['home', 'away'].map(t => getActivePenalties(t).map(x => Math.ceil(x.timeLeft))),
+            lm: levelMixed ? 1 : 0,
             dl: [delayedPenalty ? delayedPenalty.team : '', delayedOffside ? 1 : 0, icingState.active && icingState.delayed ? 1 : 0],
             ic: gsOut === 'FACEOFF' && introCam.active ? Math.round(introCam.t * 100) / 100 : undefined,
             tk: thrownStick.active ? [Math.round(thrownStick.x), Math.round(thrownStick.y), Math.round(thrownStick.z), Math.round(thrownStick.angle * 100) / 100, thrownStick.team, thrownStick.hammer ? 1 : 0] : undefined,
@@ -17456,6 +17505,7 @@ const mp = {
             selectedHomeId = st.tm[0]; selectedAwayId = st.tm[1]; buildPlayers(); syncTeamSelectionUI(); rebuildRinkCache();
             if (st.map && st.map[this.uid] !== undefined) controlledIdx = st.map[this.uid];
         }
+        if (st.lm !== undefined) levelMixed = !!st.lm;
         const prevGs = gameState;
         gameState = st.gs || 'PLAY';
         period = st.per || 1;
