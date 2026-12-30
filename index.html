@@ -812,17 +812,27 @@ body.touch-enabled .kb-toggle-btn{display:none!important}
 /* === SKILLS COMPETITION MENU === */
 .skills-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;width:100%;margin-top:4px}
 @media(max-width:560px){.skills-grid{grid-template-columns:1fr}}
-.skill-card{
-  background:linear-gradient(180deg,#25334a 0%,#141d2e 100%);
-  border:2.5px solid #0e141f;border-top-color:#687d9e;border-radius:9px;
-  padding:11px 10px;text-align:left;cursor:pointer;color:#e2e8f0;
-  font-family:'Press Start 2P','Press Start 2P Fallback',monospace;box-shadow:0 4px 0 #0a0f18;
-  display:flex;flex-direction:column;gap:5px;
+.skills-grid{align-items:start}
+.skill-item{
+  position:relative;background:linear-gradient(180deg,#25334a 0%,#141d2e 100%);
+  border:2.5px solid #0e141f;border-top-color:#687d9e;border-radius:var(--ui-radius-btn);box-shadow:0 4px 0 #0a0f18;
 }
-.skill-card:hover{border-color:#fecb00;background:linear-gradient(180deg,#304260 0%,#1b273d 100%)}
-.skill-card-title{font-size:var(--fs-t);color:#ffe047}
-.skill-card-desc{font-size:var(--fs-s);color:#bae6fd;line-height:1.5}
-.skill-card-best{font-size:var(--fs-s);color:#4ade80;margin-top:2px}
+.skill-card{
+  display:flex;flex-direction:column;justify-content:center;gap:9px;width:100%;min-height:62px;box-sizing:border-box;
+  padding:11px 54px 11px 12px;background:none;border:0;text-align:left;cursor:pointer;color:#e2e8f0;
+  font-family:'Press Start 2P','Press Start 2P Fallback',monospace;
+}
+@media (hover:hover){.skill-item:has(.skill-card:hover){border-color:#fecb00;background:linear-gradient(180deg,#304260 0%,#1b273d 100%)}}
+.skill-card-title{font-size:clamp(12px,3.9vw,16px);color:#ffe047;white-space:nowrap;text-shadow:2px 2px 0 #0a0f18}
+.skill-card-best{font-size:var(--fs-s);color:#4ade80}
+.skill-info{position:absolute;top:0;right:0;width:52px;height:62px;padding:0;background:none;border:0;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.skill-info span{width:24px;height:24px;box-sizing:border-box;border:2px solid #7dd3fc;border-radius:50%;color:#7dd3fc;font:bold 15px/20px Georgia,'Times New Roman',serif;text-align:center}
+.skill-info[aria-expanded="true"] span{background:#7dd3fc;color:#0c1322}
+.skill-card-desc{margin:0 12px;padding:10px 0 12px;border-top:2px solid #0e141f;font-size:var(--fs-b);color:#bae6fd;line-height:1.7;text-align:left}
+.skill-card-desc.hidden{display:none}
+.skill-card-desc .k-touch{display:none}
+@media (pointer:coarse){.skill-card-desc .k-key{display:none}.skill-card-desc .k-touch{display:inline}}
+#skills-screen .cta-row{flex-direction:column;gap:14px}
 /* Dagens utmaning: the match situation as a small scoreboard */
 #day-panel{text-align:center}
 .day-steps{display:grid;grid-template-columns:1.35fr 1fr 1fr 1fr 1.1fr;gap:5px;max-width:560px;margin:4px auto 12px}
@@ -934,17 +944,17 @@ body.touch-enabled .kb-toggle-btn{display:none!important}
 
 
 /* === SKILLS PLAYER PICKER === */
-.skills-player-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:4px}
+.skills-player-row{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:10px}
 .skills-player-chip{
   flex:0 0 calc((100% - 24px) / 5);min-width:0;box-sizing:border-box;   /* five of the same size, whatever the names */
   background:linear-gradient(180deg,#25334a 0%,#151e30 100%);
   color:#cbd5e1;border:2px solid #0e141f;border-top-color:#5b7091;
-  border-radius:6px;padding:7px 6px;font-family:'Press Start 2P','Press Start 2P Fallback',monospace;font-size:var(--fs-s);
+  border-radius:6px;padding:5px 4px;font-family:'Press Start 2P','Press Start 2P Fallback',monospace;font-size:var(--fs-s);
   cursor:pointer;text-align:center;box-shadow:0 2px 0 #0a0f18;line-height:1.35;
 }
 .skills-player-chip .sk-n,.skills-player-chip .sk-p{display:block;white-space:nowrap}
-.skills-player-chip .sk-p{opacity:0.75;margin-top:4px}
-@media (max-width:600px){.skills-player-chip{flex-basis:calc((100% - 12px) / 3);padding:8px 2px}}
+.skills-player-chip .sk-p{opacity:0.75;margin-top:2px}
+@media (max-width:600px){.skills-player-chip{flex-basis:calc((100% - 12px) / 3);padding:6px 2px}}
 @media (max-width:359px){.skills-player-chip{flex-basis:calc((100% - 6px) / 2)}}
 .skills-player-chip:hover{border-color:#7dd3fc;color:#fff}
 .skills-player-chip.selected{
@@ -1711,8 +1721,7 @@ body.gp-active #mobile-controls{display:none!important}
 .retro-btn,
 .retro-btn.secondary,
 .retro-btn.compact-hs-btn,
-.skills-player-chip,
-.skill-card {
+.skills-player-chip {
   border-radius: var(--ui-radius-btn);
 }
 
@@ -2274,7 +2283,7 @@ body.gp-active #mobile-controls{display:none!important}
             </div>
 
             <div class="panel-box">
-                <div class="panel-label">VÄLJ LAG</div>
+                <div class="panel-label">VÄLJ LAG OCH SPELARE</div>
                 <div class="vs-showcase-wrap single-team">
                     <div class="vs-team-card">
                         <canvas id="skillsShowcaseCanvas" class="vs-showcase-canvas" width="680" height="280"></canvas>
@@ -2287,10 +2296,6 @@ body.gp-active #mobile-controls{display:none!important}
                         </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="panel-box" id="skills-player-panel">
-                <div class="panel-label" id="skills-player-label">VÄLJ SPELARE</div>
                 <div class="skills-player-row" id="skills-player-row"></div>
             </div>
 
@@ -2308,26 +2313,38 @@ body.gp-active #mobile-controls{display:none!important}
             <div class="panel-box">
                 <div class="panel-label">VÄLJ GREN</div>
                 <div class="skills-grid" id="skills-grid">
-                    <button type="button" class="skill-card" data-skill="targets">
-                        <span class="skill-card-title">PRICKSKYTTE</span>
-                        <span class="skill-card-desc">4 puckar, 4 tavlor! Sikta och skjut när cirkeln är grön.</span>
-                        <span class="skill-card-best" id="best-targets">REKORD: --</span>
-                    </button>
-                    <button type="button" class="skill-card" data-skill="slapshot">
-                        <span class="skill-card-title">HÅRDAST SLAGSKOTT</span>
-                        <span class="skill-card-desc">3 försök! Tajma [W] fart + släpp [D] i guld-zonen före linjen.</span>
-                        <span class="skill-card-best" id="best-slapshot">REKORD: --</span>
-                    </button>
-                    <button type="button" class="skill-card" data-skill="lap">
-                        <span class="skill-card-title">SNABBASTE VARVET</span>
-                        <span class="skill-card-desc">1 varv runt konerna! Undvik koner (+0.5s) &amp; använd [W] ur kurvor.</span>
-                        <span class="skill-card-best" id="best-lap">REKORD: --</span>
-                    </button>
-                    <button type="button" class="skill-card" data-skill="shootout">
-                        <span class="skill-card-title">STRAFFLÄGGNING</span>
-                        <span class="skill-card-desc">5 straffar 1-mot-1! Finta [A] målvakten &amp; sätt pucken.</span>
-                        <span class="skill-card-best" id="best-shootout">REKORD: --</span>
-                    </button>
+                    <div class="skill-item">
+                        <button type="button" class="skill-card" data-skill="targets">
+                            <span class="skill-card-title">PRICKSKYTTE</span>
+                            <span class="skill-card-best" id="best-targets">REKORD: --</span>
+                        </button>
+                        <button type="button" class="skill-info" aria-label="Info om prickskytte" aria-expanded="false" aria-controls="skill-desc-targets"><span>i</span></button>
+                        <div class="skill-card-desc hidden" id="skill-desc-targets">4 puckar, 4 tavlor! Sikta och skjut när cirkeln är grön.</div>
+                    </div>
+                    <div class="skill-item">
+                        <button type="button" class="skill-card" data-skill="slapshot">
+                            <span class="skill-card-title">HÅRDAST SLAGSKOTT</span>
+                            <span class="skill-card-best" id="best-slapshot">REKORD: --</span>
+                        </button>
+                        <button type="button" class="skill-info" aria-label="Info om hårdast slagskott" aria-expanded="false" aria-controls="skill-desc-slapshot"><span>i</span></button>
+                        <div class="skill-card-desc hidden" id="skill-desc-slapshot">3 försök! Åk mot krysset, håll <span class="k-key">[D]</span><span class="k-touch">SLAGSKOTT</span> och släpp exakt när pucken är på krysset och mätaren är grön. Rött är för mycket och ger ett löst skott. Hög fart ger hårdare skott.</div>
+                    </div>
+                    <div class="skill-item">
+                        <button type="button" class="skill-card" data-skill="lap">
+                            <span class="skill-card-title">SNABBASTE VARVET</span>
+                            <span class="skill-card-best" id="best-lap">REKORD: --</span>
+                        </button>
+                        <button type="button" class="skill-info" aria-label="Info om snabbaste varvet" aria-expanded="false" aria-controls="skill-desc-lap"><span>i</span></button>
+                        <div class="skill-card-desc hidden" id="skill-desc-lap">1 varv runt konerna! Undvik koner (+0.5s) och använd <span class="k-key">[W]</span><span class="k-touch">ÅK SNABBT</span> ur kurvor.</div>
+                    </div>
+                    <div class="skill-item">
+                        <button type="button" class="skill-card" data-skill="shootout">
+                            <span class="skill-card-title">STRAFFLÄGGNING</span>
+                            <span class="skill-card-best" id="best-shootout">REKORD: --</span>
+                        </button>
+                        <button type="button" class="skill-info" aria-label="Info om straffläggning" aria-expanded="false" aria-controls="skill-desc-shootout"><span>i</span></button>
+                        <div class="skill-card-desc hidden" id="skill-desc-shootout">5 straffar 1-mot-1! Finta målvakten med <span class="k-key">[A]</span><span class="k-touch">FINT</span> och sätt pucken.</div>
+                    </div>
                 </div>
             </div>
 
@@ -4232,7 +4249,7 @@ function saveSkillsBest() {
 let skillsRun = {
     active: false, is4Kamp: false, queue: [], currentEvent: null, scores: {},
     timer: 0, attempts: 0, bestVal: 0, combo: 0, targets: [],
-    slapPhase: 'SKATE', slapGauge: 0, slapDir: 1, slapCharging: false, slapKmh: 0, slapBestKmh: 0, slapMsg: '', slapMsgTimer: 0,
+    slapPhase: 'SKATE', slapGauge: 0, slapCharging: false, slapKmh: 0, slapBestKmh: 0, slapMsg: '', slapMsgTimer: 0,
     lapGates: [], lapCones: [], lapGateIdx: 0, lapPenaltySec: 0, lapStarted: false, lapFinishGlide: 0, lapFinalTime: 0,
     soAttempt: 0, soGoals: 0, soDone: false
 };
@@ -6684,8 +6701,6 @@ function renderSkillsPlayerPicker() {
     const team = getTeam(selectedHomeId);
     const skaters = team.roster.filter(m => m.pos !== 'G');
     if (selectedSkillsSkaterIdx >= skaters.length) selectedSkillsSkaterIdx = 0;
-    const lbl = document.getElementById('skills-player-label');
-    if (lbl) lbl.textContent = `VÄLJ SPELARE (${team.abbr})`;
     row.innerHTML = skaters.map((m, idx) => {
         const name = m.iceLabel || (m.last ? m.last.toUpperCase() : m.first.toUpperCase());
         const sel = idx === selectedSkillsSkaterIdx ? 'selected' : '';
@@ -6972,17 +6987,21 @@ function launchNextSkillsEvent() {
     resizeCanvas();
 }
 
+const SLAP_BEST = 0.7, SLAP_RED = 0.8;   // the meter: block 8 of 10 is perfect, 9 and 10 are too much
+const SLAP_SPOT = { x: RINK.CX, y: 330 };   // hardest shot: the puck has to be right here when you let go
 function setupSlapshotAttempt() {
     const skater = getSkillsSkater();
     skater.x = RINK.CX; skater.y = RINK.CY + 80; skater.vx = 0; skater.vy = 0; skater.angle = -Math.PI / 2;
     puck.owner = skater; puck.x = skater.x; puck.y = skater.y - 26; puck.vx = 0; puck.vy = 0; puck.z = 0; puck.vz = 0; puck.trail = [];
     skillsRun.slapPhase = 'SKATE';
     skillsRun.slapGauge = 0;
-    skillsRun.slapDir = 1;
+    skillsRun.slapRel = null; skillsRun.slapHint = ''; skillsRun.slapT = performance.now();
+    skater.stamina = 1; skater.staminaLock = false;   // full energy in every attempt
+    skater.shotCharging = true; skater.shotCharge = 0.75; SLAP_SPOT.x = Math.round(getPlayerStickTip(skater).x); skater.shotCharging = false; skater.shotCharge = 0;   // in line with the puck when you skate straight up
     skillsRun.slapCharging = false;
     cameraY = skater.y - 80;
     document.getElementById('skills-hud-main').textContent = `HÅRDAST SLAGSKOTT • FÖRSÖK ${skillsRun.attempts + 1}/3`;
-    document.getElementById('skills-hud-sub').textContent = 'Åk uppåt ([W] fart) • Håll [D] & släpp i GULD-zonen FÖRE blå linjen!';
+    document.getElementById('skills-hud-sub').textContent = 'Släpp på krysset med mätaren på GRÖNT, inte rött!';
 }
 
 function finishSkillsEvent(ev, pts, detailStr, rawRecordVal) {
@@ -7128,22 +7147,23 @@ function getActiveGoalWidth() {
 function getActiveGoalDepth() {
     return RINK.GD;
 }
+// The sight: the shot is flown in advance, with the same path as the puck, to the goal line. lift = how high the puck is there
 function computeGoalAimPoint(shooter) {
-    if (!shooter) return null;
-    const isHome = shooter.team === 'home';
-    const goalY = isHome ? RINK.GL_TOP : RINK.GL_BOT;
-    const sinA = Math.sin(shooter.angle), cosA = Math.cos(shooter.angle);
-    if (isHome && sinA >= -0.18) return null;
-    if (!isHome && sinA <= 0.18) return null;
-    const tip = getPlayerStickTip(shooter);
-    const dy = goalY - tip.y;
-    if ((isHome && dy >= 0) || (!isHome && dy <= 0)) return null;
-    const t = dy / sinA;
-    if (t <= 0 || t > 900) return null;
-    const aimX = tip.x + cosA * t;
-    const halfW = getActiveGoalWidth() / 2;
-    const onNet = Math.abs(aimX - RINK.CX) <= halfW + 4;
-    return { x: Math.max(RINK.CX - halfW - 34, Math.min(RINK.CX + halfW + 34, aimX)), rawX: aimX, y: goalY, onNet };
+    const half = getActiveGoalWidth() / 2, live = gameState === 'PAUSED' ? prevGameState : gameState;
+    if (live === 'SKILLS') return { x: puck.x, y: RINK.GL_TOP, lift: 0, onNet: Math.abs(puck.x - RINK.CX) < half - 1.5 };   // hardest shot: always straight ahead
+    const s = shotPlan(shooter, 'slap', Math.max(live === 'SHOOTOUT' ? 0.35 : 0.25, Math.min(1, shotCharge))), dt = 1 / 60, drag = 0.986;
+    let { x, y, vz } = s, z = 0, vx = Math.cos(s.ang) * s.baseSpd, vy = Math.sin(s.ang) * s.baseSpd;
+    if ((s.goalY - y) * vy <= 0) return null;
+    for (let n = 0; n < 200; n++) {
+        const y0 = y, x0 = x, z0 = z;
+        x += vx * dt; y += vy * dt; vx *= drag; vy *= drag;
+        if (z > 0 || vz !== 0) { vz -= 640 * dt; z += vz * dt; if (z <= 0) { z = 0; vz = live !== 'SHOOTOUT' && Math.abs(vz) > 85 ? -vz * 0.34 : 0; } }
+        if ((y0 - s.goalY) * (y - s.goalY) <= 0) {
+            const t = (s.goalY - y0) / (y - y0 || 1), cx = x0 + (x - x0) * t, cz = z0 + (z - z0) * t;
+            return { x: Math.max(8, Math.min(RINK.W - 8, cx)), y: s.goalY, lift: cz * 0.65, onNet: Math.abs(cx - RINK.CX) < half - 1.5 && (live === 'SHOOTOUT' || cz <= 28) };
+        }
+    }
+    return null;
 }
 
 // Pixel-art baseball cap seen from above (crown panels, button, team logo spot and a brim), same style as the players
@@ -8443,19 +8463,17 @@ function firePass(passer, chargeRatio = 0.35, opts = null) {
     updateTouchActionLabels();
 }
 
-function fireShot(shooter, mode = 'wrist', chargeRatio = 0.85) {
+// Where a shot goes: used by the shot itself and by the sight, so that they always agree
+function shotPlan(shooter, mode, chargeRatio) {
     const diff = DIFFS[currentDifficulty];
     const tp = lastPassByTeam[shooter.team];
     const shooterIsHumanTeam = teamHasHuman(shooter.team);
     const isOT = shooterIsHumanTeam && tp && shooter.id === tp.targetId && (matchElapsed - tp.stamp) < 1.18;
     const isCrossOT = isOT && tp.cross;
     const slap = mode === 'slap' || isOT;
-    if (slap) shooter.slapSwingTimer = 0.32;
     const fireShotMult = ((shooter.onFireTimer > 0) ? 1.12 : 1.0) * (isSmallPlayer(shooter) ? SIZE_BAL.smallShot : 1.0);
     // one-timers straight off a pass are a little harder than any other shot, with their own crack
     const baseSpd = (isCrossOT ? 970 : (isOT ? 930 : (slap ? (660 + chargeRatio * 205) : 750))) * fireShotMult;
-    if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx(isOT ? 'ot' : (slap ? 'slap' : 'shot'));
-    if (isOT) sound.playOneTimer();
     const goalY = shooter.team === 'home' ? RINK.GL_TOP : RINK.GL_BOT;
     const oppGoalie = players.find(p => p.team !== shooter.team && gRoleCheck(p));
     function gRoleCheck(p) { return p.role === 'G'; }
@@ -8482,22 +8500,34 @@ function fireShot(shooter, mode = 'wrist', chargeRatio = 0.85) {
     const fromBehind = isOT && puck.behindAt !== undefined && puck.behindTeam === shooter.team && matchElapsed - puck.behindAt < 1.5;
     if (fromBehind && oppGoalie) cornerOffset = (oppGoalie.x >= RINK.CX ? -1 : 1) * (Math.sign(shooter.x - RINK.CX) === (oppGoalie.x >= RINK.CX ? -1 : 1) ? 11 : 20) + (Math.random() + Math.random() - 1) * 46;   // open net, but mind the angle on the near post
     const targetX = RINK.CX + cornerOffset;
-    shooter.shotCharging = false; shooter.shotCharge = 0;
+    const was = [shooter.shotCharging, shooter.shotCharge, shooter.slapSwingTimer];   // the puck leaves from where the blade is in the swing
+    shooter.shotCharging = false; shooter.shotCharge = 0; if (slap) shooter.slapSwingTimer = 0.32;
     const tip = getPlayerStickTip(shooter);
-    puck.x = tip.x; puck.y = tip.y; puck.prevX = puck.x; puck.prevY = puck.y;
-    const directAng = Math.atan2(goalY - puck.y, targetX - puck.x);
-    puck.shotOriginY = shooter.y; puck.shotTeam = shooter.team;
+    [shooter.shotCharging, shooter.shotCharge, shooter.slapSwingTimer] = was;
+    const directAng = Math.atan2(goalY - tip.y, targetX - tip.x);
     const inFront = shooter.team === 'home'
         ? (shooter.y > RINK.GL_TOP + 6 && shooter.y < RINK.BL_BOT + 160)
         : (shooter.y < RINK.GL_BOT - 6 && shooter.y > RINK.BL_TOP - 160);
-
-    let finalAng = shooter.angle;
-    if (inFront || !shooterIsHumanTeam) {
+    let ang = shooter.angle;
+    const guided = inFront || !shooterIsHumanTeam;
+    if (guided) {
         const assist = fromBehind ? 0.985 : isCrossOT ? 0.97 : (shooterIsHumanTeam ? Math.max(0.89, diff.aimAssist) : 0.86);
         let d = directAng - shooter.angle;
         while (d > Math.PI) d -= Math.PI * 2;
         while (d < -Math.PI) d += Math.PI * 2;
-        finalAng = shooter.angle + d * assist;
+        ang = shooter.angle + d * assist;
+    }
+    return { isOT, isCrossOT, slap, baseSpd, goalY, x: tip.x, y: tip.y, ang, guided, vz: slap ? (105 + chargeRatio * 120) : 95 };
+}
+function fireShot(shooter, mode = 'wrist', chargeRatio = 0.85) {
+    const sp = shotPlan(shooter, mode, chargeRatio), { isOT, isCrossOT, slap, baseSpd } = sp, finalAng = sp.ang;
+    if (slap) shooter.slapSwingTimer = 0.32;
+    if (typeof mp !== 'undefined' && mp.active && mp.isHost) mp.pushSfx(isOT ? 'ot' : (slap ? 'slap' : 'shot'));
+    if (isOT) sound.playOneTimer();
+    shooter.shotCharging = false; shooter.shotCharge = 0;
+    puck.x = sp.x; puck.y = sp.y; puck.prevX = puck.x; puck.prevY = puck.y;
+    puck.shotOriginY = shooter.y; puck.shotTeam = shooter.team;
+    if (sp.guided) {
         shots[shooter.team]++;
         mpStatAdd(shooter, 's');
         if (shooter.team === 'home') { matchStats.shots++; checkMissions(); }
@@ -8516,7 +8546,7 @@ function fireShot(shooter, mode = 'wrist', chargeRatio = 0.85) {
     passChainByTeam[shooter.team] = 0;
     if (icingEnabled) { icingState = { active: (shooter.team === 'home' ? shooter.y > RINK.CY : shooter.y < RINK.CY), team: shooter.team, startY: shooter.y }; }
     puck.vx = Math.cos(finalAng) * baseSpd; puck.vy = Math.sin(finalAng) * baseSpd;
-    puck.z = 0; puck.vz = slap ? (105 + chargeRatio * 120) : 95;
+    puck.z = 0; puck.vz = sp.vz;
     puck.saucer = false; puck.tipped = false; puck.shooterId = shooter.id;
     if (slap && chargeRatio >= 0.55 && !(typeof mp !== 'undefined' && mp.active)) {
         hitStopT = 0.045 + chargeRatio * 0.03;
@@ -8934,7 +8964,7 @@ function handleActionPress(code) {
         if (skillsRun.currentEvent === 'targets' && puck.owner === skater) {
             if (code === 'KeyD' || code === 'KeyE') tgFire();
         } else if (skillsRun.currentEvent === 'slapshot' && skillsRun.slapPhase === 'SKATE') {
-            if (code === 'KeyD') { skillsRun.slapCharging = true; skillsRun.slapGauge = 0.05; skillsRun.slapDir = 1; skater.shotCharging = true; }
+            if (code === 'KeyD') { skillsRun.slapCharging = true; skillsRun.slapGauge = 0.05; skater.shotCharging = true; }
         }
         return;
     }
@@ -9287,24 +9317,25 @@ function handleActionRelease(code) {
         skillsRun.slapCharging = false;
         const skater = getSkillsSkater();
         skater.shotCharging = false; skater.shotCharge = 0;
-        const slapLineY = (RINK.GL_TOP + RINK.BL_TOP) / 2;
-        if (skater.y < slapLineY) {
-            skillsRun.slapPhase = 'RESULT'; skillsRun.slapMsg = 'ÖVERTRAMP! (OGILTIGT)'; skillsRun.slapMsgTimer = 1.6;
-            sound.playWhistle();
-        } else {
-            const spdBonus = Math.min(1, Math.hypot(skater.vx, skater.vy) / 260);
-            const g = skillsRun.slapGauge;
-            const accuracy = g >= 0.80 ? (1 - Math.abs(g - 0.92) * 2.2) : (g * 0.82);
-            const kmh = Math.round(108 + Math.max(0, accuracy) * 52 + spdBonus * 18);
-            skillsRun.slapKmh = kmh;
-            if (kmh > skillsRun.slapBestKmh) skillsRun.slapBestKmh = kmh;
-            puck.owner = null; puck.vx = 0; puck.vy = -(550 + kmh * 2.8); puck.z = 0; puck.vz = 150;
-            shake = kmh > 165 ? 7 : 4;
-            sound.playShot(true);
-            skillsRun.slapPhase = 'RESULT';
-            skillsRun.slapMsg = `${kmh} KM/H!` + (kmh >= 165 ? ' KANONSKOTT!' : '');
-            skillsRun.slapMsgTimer = 1.85;
-        }
+        // Where the puck is at the very moment of the release, not at the last drawn frame
+        const el = Math.min(0.034, Math.max(0, (performance.now() - skillsRun.slapT) / 1000));
+        const rx = puck.x + skater.vx * el, ry = puck.y + skater.vy * el, off = ry - SLAP_SPOT.y, side = Math.max(0, Math.abs(rx - SLAP_SPOT.x) - 10);
+        const miss = Math.max(0, Math.hypot(off, side) - 3), power = Math.min(1, skillsRun.slapGauge + el / 0.72);
+        const placeLoss = Math.min(50, miss * 1.25), loadLoss = power > SLAP_RED ? 25 + (power - SLAP_RED) * 100 : Math.max(0, SLAP_BEST - power) * 60;   // red = too much, a loose shot
+        const spdBonus = Math.min(1, Math.hypot(skater.vx, skater.vy) / 250);
+        const kmh = Math.round(138 + spdBonus * 40 - placeLoss - loadLoss);
+        skillsRun.slapKmh = kmh;
+        if (kmh > skillsRun.slapBestKmh) skillsRun.slapBestKmh = kmh;
+        skillsRun.slapRel = { x: rx, y: ry, power };
+        const cm = Math.max(5, Math.round(Math.abs(off) * 4.8 / 5) * 5), far = cm >= 100 ? (cm / 100).toFixed(1).replace('.', ',') + ' M' : cm + ' CM';   // the rink is 60 m long
+        skillsRun.slapHint = !placeLoss && loadLoss < 0.5 ? 'PERFEKT SKOTT!' : loadLoss > placeLoss ? (power > SLAP_RED ? 'FÖR MYCKET LADDAT' : 'FÖR LITE LADDAT')   // the fault that cost the most
+            : side > Math.abs(off) ? 'FÖR LÅNGT ÅT SIDAN' : `${far} FÖR ${off > 0 ? 'TIDIGT' : 'SENT'}`;
+        puck.owner = null; puck.vx = 0; puck.vy = -Math.max(330, 1050 - (178 - kmh) * 6.5); puck.z = 0; puck.vz = 150;
+        shake = kmh >= 173 ? 7 : 4;
+        sound.playShot(true);
+        skillsRun.slapPhase = 'RESULT';
+        skillsRun.slapMsg = `${kmh} KM/H!` + (kmh >= 173 ? ' KANONSKOTT!' : '');
+        skillsRun.slapMsgTimer = 1.85;
         return;
     }
     if (gameState !== 'PLAY') { clearChargeState(); return; }
@@ -9734,12 +9765,13 @@ function checkGoalAndCageCollisions() {
     const prevX = puck.prevX !== undefined ? puck.prevX : puck.x;
     const prevY = puck.prevY !== undefined ? puck.prevY : puck.y;
 
+    const zAt = t => puck.vy ? Math.max(0, puck.z - puck.vz * (1 - Math.max(0, Math.min(1, t))) * (puck.y - prevY) / puck.vy) : puck.z;   // height just at the goal line
     // Direkt måldetektering framifrån under ribbhöjd (puck.z <= 28)
     if (puck.vy < 0 && prevY >= RINK.GL_TOP && puck.y < RINK.GL_TOP && puck.y >= RINK.GL_TOP - RINK.GD - 18) {
         const t = (RINK.GL_TOP - prevY) / (puck.y - prevY || -1);
         const crossX = prevX + (puck.x - prevX) * Math.max(0, Math.min(1, t));
         if (Math.abs(crossX - RINK.CX) < halfG - 1.5) {
-            if (puck.z <= 28) {
+            if (zAt(t) <= 28) {
                 puck.vx = 0; puck.vy = 0; puck.z = 0; puck.vz = 0; puck.x = crossX; puck.y = RINK.GL_TOP - 16;
                 triggerGoalScored('home', puck.lastTeam === 'away'); return;
             } else {
@@ -9752,7 +9784,7 @@ function checkGoalAndCageCollisions() {
         const t = (RINK.GL_BOT - prevY) / (puck.y - prevY || 1);
         const crossX = prevX + (puck.x - prevX) * Math.max(0, Math.min(1, t));
         if (Math.abs(crossX - RINK.CX) < halfG - 1.5) {
-            if (puck.z <= 28) {
+            if (zAt(t) <= 28) {
                 puck.vx = 0; puck.vy = 0; puck.z = 0; puck.vz = 0; puck.x = crossX; puck.y = RINK.GL_BOT + 16;
                 triggerGoalScored('away', puck.lastTeam === 'home'); return;
             } else {
@@ -9771,6 +9803,7 @@ function checkGoalAndCageCollisions() {
         const dx = puck.x - pt.x, dy = puck.y - pt.y, d = Math.hypot(dx, dy);
         if (d < postHitR && d > 0.001) {
             const toGoal = pt.y === RINK.GL_TOP ? puck.vy < 0 : puck.vy > 0;
+            if (toGoal && puck.isShot && dy * (pt.y === RINK.GL_TOP ? 1 : -1) > 0 && Math.abs(puck.x - puck.vx * dy / puck.vy - RINK.CX) < halfG - 1.5) return;   // on its way in just inside the post
             if (toGoal && goalieSnagsIronShot(pt.y === RINK.GL_TOP, pt.x)) return;
             const nx = dx / d, ny = dy / d;
             puck.x = pt.x + nx * postHitR; puck.y = pt.y + ny * postHitR;
@@ -10396,12 +10429,10 @@ function update(dt) {
         if (skillsRun.currentEvent === 'slapshot') {
             if (skillsRun.slapPhase === 'SKATE') {
                 if (skillsRun.slapCharging) {
-                    skillsRun.slapGauge += skillsRun.slapDir * dt * 1.45;
-                    if (skillsRun.slapGauge >= 1.0) { skillsRun.slapGauge = 1.0; skillsRun.slapDir = -1; }
-                    if (skillsRun.slapGauge <= 0.12) { skillsRun.slapGauge = 0.12; skillsRun.slapDir = 1; }
+                    skillsRun.slapGauge = Math.min(1, skillsRun.slapGauge + dt / 0.72);   // same pace as in a match
                     skater.shotCharge = skillsRun.slapGauge;
                 }
-                const tip = getPlayerStickTip(skater); puck.x = tip.x; puck.y = tip.y; puck.z = 0;
+                const tip = getPlayerStickTip(skater); puck.x = tip.x; puck.y = tip.y; puck.z = 0; skillsRun.slapT = performance.now();
             } else {
                 puck.prevX = puck.x; puck.prevY = puck.y;
                 puck.x += puck.vx * dt; puck.y += puck.vy * dt;
@@ -10429,8 +10460,7 @@ function update(dt) {
                 skillsRun.lapFinishGlide -= dt;
                 document.getElementById('skills-hud-main').textContent = `MÅLGÅNG! ${skillsRun.lapFinalTime.toFixed(2)}s`;
                 cameraX += (skater.x - cameraX) * Math.min(1, dt * 6);
-                cameraX += (skater.x - cameraX) * Math.min(1, dt * 6);
-            cameraY += (Math.max(200, Math.min(RINK.H - 200, skater.y)) - cameraY) * Math.min(1, dt * 6);
+                cameraY += (Math.max(200, Math.min(RINK.H - 200, skater.y)) - cameraY) * Math.min(1, dt * 6);
                 if (skillsRun.lapFinishGlide <= 0) {
                     const totT = skillsRun.lapFinalTime;
                     const pts = Math.max(10, Math.min(100, Math.round(100 - Math.max(0, totT - 10.5) * 8.5)));
@@ -10456,6 +10486,7 @@ function update(dt) {
                 }
             });
             document.getElementById('skills-hud-main').textContent = `SNABBASTE VARVET • ${(skillsRun.timer + skillsRun.lapPenaltySec).toFixed(1)}s • PORT ${skillsRun.lapGateIdx}/${skillsRun.lapGates.length}`;
+            cameraX += (skater.x - cameraX) * Math.min(1, dt * 6);   // the whole lap, not only during the countdown
             cameraY += (Math.max(200, Math.min(RINK.H - 200, skater.y)) - cameraY) * Math.min(1, dt * 6);
         }
         return;
@@ -13917,7 +13948,7 @@ function mirrorWorld(rf) {   // mirrors in place; calling it twice gives back th
 }
 function render() {
     const rf = gameState === 'REPLAY' ? getInterpolatedReplayFrame() : null, spot = faceoffSpot;
-    viewAim = !rf && puck.owner ? computeGoalAimPoint(puck.owner) : null;
+    viewAim = !rf && puck.owner && (chargingShot || (gameState === 'SKILLS' && skillsRun.slapCharging)) ? computeGoalAimPoint(puck.owner) : null;
     drawFlip = endsSwapped();
     if (!drawFlip) return renderWorld(rf);
     const own = rf ? { ...rf, players: rf.players.map(p => ({ ...p })), puck: { ...rf.puck } } : null;   // a replay frame is stored: work on a copy
@@ -14363,30 +14394,30 @@ function renderWorld(replayFrame) {
     // Skills Competition on-ice props
     if (gameState === 'SKILLS') {
         if (skillsRun.currentEvent === 'slapshot') {
-            // Draw shooting line & sweet-spot gauge
+            // The exact spot on the ice, and the match meter in a large size
             ctx.save();
-            ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 4; ctx.setLineDash([12, 8]);
-            const slapLineY = (RINK.GL_TOP + RINK.BL_TOP) / 2;
-            ctx.beginPath(); ctx.moveTo(40, slapLineY); ctx.lineTo(RINK.W - 40, slapLineY); ctx.stroke();
-            ctx.setLineDash([]);
-            ctx.fillStyle = '#ffe047'; ctx.font = '8px "Press Start 2P", "Press Start 2P Fallback", monospace'; ctx.textAlign = 'center';
-            ctx.fillText('SKJUT FÖRE LINJEN!', RINK.CX, slapLineY - 14);
-            if (skillsRun.slapCharging) {
-                const bx = RINK.CX - 90, by = getSkillsSkater().y + 34, bw = 180, bh = 16;
-                ctx.fillStyle = '#090d16'; ctx.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
-                ctx.fillStyle = '#334155'; ctx.fillRect(bx, by, bw, bh);
-                // Clear color-coded bar: empty -> yellow -> orange -> green (best) -> red (too long)
-                const gVal = Math.max(0, Math.min(1, skillsRun.slapGauge));
-                ctx.fillStyle = 'rgba(34,197,94,0.32)'; ctx.fillRect(bx + bw * 0.75, by, bw * 0.17, bh);
-                ctx.fillStyle = gVal < 0.40 ? '#fde047' : (gVal < 0.75 ? '#fb923c' : (gVal <= 0.92 ? '#22c55e' : '#ef4444'));
-                ctx.fillRect(bx, by, bw * gVal, bh);
-                // Moving needle
-                ctx.fillStyle = '#ffffff'; ctx.fillRect(bx + bw * skillsRun.slapGauge - 3, by - 4, 6, bh + 8);
+            const sp = SLAP_SPOT, rel = skillsRun.slapPhase === 'RESULT' ? skillsRun.slapRel : null, L = (x0, y0, x1, y1) => { ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke(); };
+            ctx.fillStyle = 'rgba(34,197,94,0.20)'; ctx.beginPath(); ctx.arc(sp.x, sp.y, 26, 0, Math.PI * 2); ctx.fill();
+            ctx.strokeStyle = '#15803d'; ctx.lineWidth = 3; ctx.stroke();
+            ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(sp.x, sp.y, 12, 0, Math.PI * 2); ctx.stroke();
+            L(sp.x - 44, sp.y, sp.x + 44, sp.y); L(sp.x, sp.y - 18, sp.x, sp.y + 18);
+            ctx.fillStyle = '#dc2626'; ctx.beginPath(); ctx.arc(sp.x, sp.y, 4, 0, Math.PI * 2); ctx.fill();
+            ctx.textAlign = 'center';
+            if (rel) {   // where you let go
+                ctx.lineCap = 'round';
+                [['#091326', 6], ['#ffe047', 3]].forEach(([c, w]) => { ctx.strokeStyle = c; ctx.lineWidth = w; L(rel.x - 6, rel.y - 6, rel.x + 6, rel.y + 6); L(rel.x + 6, rel.y - 6, rel.x - 6, rel.y + 6); });
+            }
+            if (skillsRun.slapCharging || rel) {
+                const sk = getSkillsSkater(), r = rel ? rel.power : skillsRun.slapGauge;
+                drawBlockBar(rel ? sp.x : sk.x, rel ? sp.y + 38 : sk.y + 34, 10, 17, 16, r, v => ['#facc15', '#facc15', '#facc15', '#e3d81c', '#c3dc2a', '#9bdc3a', '#5fd64f', '#16b94e', '#ef4444', '#dc2626'][Math.round(v * 10) - 1], !rel && r > 0.98 && Math.floor(performance.now() / 180) % 2 === 0);
             }
             if (skillsRun.slapPhase === 'RESULT' && skillsRun.slapMsg) {
                 ctx.font = '16px "Press Start 2P", "Press Start 2P Fallback", monospace'; ctx.lineWidth = 5; ctx.strokeStyle = '#091326';
-                ctx.strokeText(skillsRun.slapMsg, RINK.CX, RINK.GL_TOP + 125);
-                ctx.fillStyle = '#ffe047'; ctx.fillText(skillsRun.slapMsg, RINK.CX, RINK.GL_TOP + 125);
+                ctx.strokeText(skillsRun.slapMsg, RINK.CX, RINK.GL_TOP + 70);
+                ctx.fillStyle = '#ffe047'; ctx.fillText(skillsRun.slapMsg, RINK.CX, RINK.GL_TOP + 70);
+                ctx.font = '12px "Press Start 2P", "Press Start 2P Fallback", monospace';
+                ctx.strokeText(skillsRun.slapHint, RINK.CX, RINK.GL_TOP + 93);
+                ctx.fillStyle = skillsRun.slapHint[0] === 'P' ? '#4ade80' : '#ffffff'; ctx.fillText(skillsRun.slapHint, RINK.CX, RINK.GL_TOP + 93);
             }
             ctx.restore();
         } else if (skillsRun.currentEvent === 'lap') {
@@ -14447,11 +14478,11 @@ function renderWorld(replayFrame) {
         if (showAim) {
             const aim = viewAim;
             if (aim) {
-                const cy = aim.y;
+                const cy = aim.y - aim.lift;   // the puck is drawn this high up when it gets there
                 const cx = aim.x;
                 const pulse = 1 + Math.sin(performance.now() * 0.018) * 0.14;
                 const r = 12 * pulse;
-                const col = aim.onNet ? '#fde047' : 'rgba(248,113,113,0.72)';
+                const col = aim.onNet ? '#fde047' : '#ff5a5a';   // red: the bar, the post or wide
                 ctx.save();
                 ctx.strokeStyle = 'rgba(9,13,22,0.85)'; ctx.lineWidth = 4.5;
                 ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
@@ -15474,6 +15505,10 @@ document.getElementById('cup-reset-btn').addEventListener('click', () => {
 document.querySelectorAll('#skills-grid .skill-card').forEach(card => {
     card.addEventListener('click', () => startSkillsRun([card.dataset.skill], false));
 });
+document.querySelectorAll('#skills-grid .skill-info').forEach(b => b.addEventListener('click', () => {   // one info text open at a time
+    sound.playClick(); const open = b.getAttribute('aria-expanded') !== 'true';
+    document.querySelectorAll('#skills-grid .skill-info').forEach(o => { const on = o === b && open; o.setAttribute('aria-expanded', on); document.getElementById(o.getAttribute('aria-controls')).classList.toggle('hidden', !on); });
+}));
 document.getElementById('skills-all4-btn').addEventListener('click', () => startSkillsRun(['targets', 'slapshot', 'lap', 'shootout'], true));
 document.getElementById('skills-back-btn').addEventListener('click', () => { activeMode = 'match'; quitToMenu(); });
 document.getElementById('sr-again-btn').addEventListener('click', () => { sound.playClick(); startDailyChallenge(dailyRun.sc.step); });
@@ -15703,6 +15738,7 @@ const ADMIN_PIN_CODE = '2026';
 const ANALYTICS_LOCAL_KEY = 'super_hockey_analytics_local_v1';
 const DEVICE_ID_KEY = 'super_hockey_device_uid_v1';
 
+function unpackMp(v) { if (typeof v !== 'string') return v && typeof v === 'object' ? v : null; try { const o = JSON.parse(v); return o && typeof o === 'object' ? o : null; } catch (e) { return null; } }   // older versions send objects
 function getDeviceUID() {
     try {
         let uid = localStorage.getItem(DEVICE_ID_KEY);
@@ -15760,14 +15796,31 @@ const fbTracker = {
     writeLocal(raw) {
         try { localStorage.setItem(ANALYTICS_LOCAL_KEY, JSON.stringify(raw)); } catch (e) {}
     },
+    // Writes to one record go one at a time. A record that exists is just updated; a new one has to use up
+    // one place in today's quota (the database rules count them), so that nobody can fill the database with junk.
+    fbQueue: {},
     patchFB(path, obj) {
-        if (!this.isConfigured()) return;
-        const base = FIREBASE_DB_URL.replace(/\/+$/, '');
-        fetch(`${base}/analytics/${path}.json`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(obj)
-        }).catch(() => {});
+        if (!this.isConfigured()) return Promise.resolve();
+        const body = JSON.parse(JSON.stringify(obj));
+        const p = (this.fbQueue[path] || Promise.resolve()).then(() => this.sendFB(path, body)).catch(() => {});
+        this.fbQueue[path] = p;
+        p.then(() => { if (this.fbQueue[path] === p) delete this.fbQueue[path]; });
+        return p;
+    },
+    async sendFB(path, body) {
+        const base = FIREBASE_DB_URL.replace(/\/+$/, ''), patch = (url, o) => fetch(url, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(o), keepalive: true });
+        const r = await patch(`${base}/analytics/${path}.json`, body);
+        if (r.ok || (r.status !== 401 && r.status !== 403)) return;
+        const kind = path.split('/')[0], id = decodeURIComponent(path.slice(kind.length + 1)), q = `quota/${kind}`;
+        for (let k = 0; k < 4; k++) {
+            const qr = await fetch(`${base}/analytics/${q}.json`), cur = qr.ok ? await qr.json() : null;
+            const fresh = !cur || k === 1 || k === 3;   // no count yet, or a new day has begun
+            const o = { [`${kind}/${id}`]: body };
+            if (fresh) o[q] = { t: { '.sv': 'timestamp' }, n: 1, last: id };
+            else { o[`${q}/n`] = cur.n + 1; o[`${q}/last`] = id; }
+            if ((await patch(`${base}/analytics.json`, o)).ok) return;
+            await new Promise(res => setTimeout(res, 150 + Math.random() * 500));   // somebody else was first: count again
+        }
     },
     saveLocalMirror() {
         const raw = this.readLocal();
@@ -15939,15 +15992,15 @@ const fbTracker = {
     },
     async isNameBlocked(name) {
         const obj = await this.loadBlockedNames();
-        return !!obj[this.nameKey(name)];
+        const n = String(name || '').trim().toUpperCase();
+        return !!obj[this.nameKey(name)] || Object.values(obj).some(r => r && r.name === n);
     },
     async blockName(name) {
         const n = String(name || '').trim().toUpperCase().slice(0, 10);
         if (!n) return;
         const k = this.nameKey(n), rec = { name: n, at: Date.now() };
         const raw = this.readLocal(); raw.blockedNames = raw.blockedNames || {}; raw.blockedNames[k] = rec; this.writeLocal(raw);
-        this.patchFB(`blockedNames/${k}`, rec);
-        await new Promise(res => setTimeout(res, 250));
+        await this.patchFB(`blockedNames/${k}`, rec);
     },
     async unblockName(k) {
         const raw = this.readLocal(); if (raw.blockedNames) { delete raw.blockedNames[k]; this.writeLocal(raw); }
@@ -16855,9 +16908,9 @@ const mp = {
         return `${base}/rooms/${this.roomCode}${sub ? '/' + sub : ''}.json`;
     },
 
-    async putRoom(sub, data) {
+    async putRoom(sub, data, method = 'PUT') {
         if (!this.roomCode) return;
-        const r = await fetch(this.roomUrl(sub), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const r = await fetch(this.roomUrl(sub), { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
         if (!r.ok) throw new Error('Firebase-fel');
         return r.json();
     },
@@ -16891,6 +16944,7 @@ const mp = {
             createdAt: Date.now(),
             settings: { homeId: selectedHomeId, awayId: selectedAwayId, diff: currentDifficulty, plen: PERIOD_LEN, pen: penaltiesEnabled },
             members: this.members,
+            lastJoin: this.uid,
             emojis: {}
         };
         await this.putRoom('', payload);
@@ -16922,7 +16976,7 @@ const mp = {
         }
         this.isHost = (data.hostUid === this.uid);
         this.active = true;
-        await this.putRoom(`members/${this.uid}`, myMember);
+        await this.putRoom('', { [`members/${this.uid}`]: myMember, lastJoin: this.uid }, 'PATCH');   // the rules let in one new member at a time
         this.roomData = data;
         if (typeof fbTracker !== 'undefined') fbTracker.recordMpPresence(this.uid, this.name);
         this.members = { ...existing, [this.uid]: myMember };
@@ -17507,7 +17561,7 @@ const mp = {
                             const [inps, emos, mems] = await Promise.all([
                                 this.getRoom('inputs'), this.getRoom('emojis'), this.getRoom('members')
                             ]);
-                            if (inps) this.remoteInputs = inps;
+                            if (inps) this.remoteInputs = Object.fromEntries(Object.entries(inps).map(([u, v]) => [u, unpackMp(v)]).filter(([, v]) => v));
                             if (emos) this.emojis = emos;
                             if (mems) this.members = mems;
                             if (now - this.lastRtcSyncAt > 1200) {
@@ -17539,7 +17593,7 @@ const mp = {
                             if (emos) this.emojis = emos;
                             if (status === 'lobby') { this.setHostLost(false); this.openLobbyUI(); this.pollBusy = false; this.pollTimer = setTimeout(loop, 500); return; }
                                 if (status === 'closed' && !this.isHost) this.setHostLost(true, true);
-                            if (st) this.onStateSnapshot(st);
+                            const stU = unpackMp(st); if (stU) this.onStateSnapshot(stU);
                             if (!hasRtc && (now - this.lastRtcSyncAt) > 1200) {
                                 this.lastRtcSyncAt = now;
                                 this.syncClientRtc();
@@ -17838,7 +17892,7 @@ const mp = {
         this.broadcastRtc({ t: 'st', d: snap });
         if (!allP2P && (now - this.lastRestStateSentAt) >= 42) {
             this.lastRestStateSentAt = now;
-            this.putRoom('state', snap).catch(() => {});
+            this.putRoom('state', JSON.stringify(snap)).catch(() => {});
         }
     },
 
@@ -17872,7 +17926,7 @@ const mp = {
         if (hasRtc && this.sendToHostRtc({ t: 'inp', d: payload })) {
             return;
         }
-        this.putRoom(`inputs/${this.uid}`, payload).catch(() => {});
+        this.putRoom(`inputs/${this.uid}`, JSON.stringify(payload)).catch(() => {});
     },
 
     tickClient(dt) {
