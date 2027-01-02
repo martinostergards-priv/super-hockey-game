@@ -81,7 +81,7 @@ body.fo-scene #live-missions-hud{opacity:0}   /* clear view of the faceoff */
 #scoreboard::before{left:4px}
 #scoreboard::after{right:4px}
 @media(min-width:601px){#scoreboard{padding-left:17px!important;padding-right:17px!important}}
-@media(pointer:coarse){#scoreboard{padding-top:max(22px,env(safe-area-inset-top))}}
+@media(pointer:coarse){#scoreboard{padding-top:max(22px,calc(env(safe-area-inset-top) + 8px))}}
 
 .scoreboard-teams{
   display:flex;align-items:center;gap:6px;flex-wrap:wrap;
@@ -140,6 +140,7 @@ body.fo-scene #live-missions-hud{opacity:0}   /* clear view of the faceoff */
 #scoreboard .scoreboard-teams,#scoreboard .scoreboard-center,#scoreboard .scoreboard-right{align-self:stretch}
 #scoreboard .scoreboard-center,#scoreboard .scoreboard-right,#scoreboard .pause-btn-wrap{align-items:stretch}
 #scoreboard .clock-box{justify-content:space-evenly}
+.overlay-screen.tab-ghost{background:none;pointer-events:none}
 #clock-display i,#day-time i{font-style:normal;margin:0 -.48em 0 .07em}
 #clock-display.clock-roman.clock-countdown{font-size:var(--fs-l)!important;line-height:1.05}
 #clock-display.clock-countdown{font-size:var(--fs-xl)!important;line-height:1.05;color:#ffe047!important;text-shadow:2px 2px 0 #7f1d1d, 0 0 14px rgba(254,203,0,0.85)!important}
@@ -553,7 +554,7 @@ body.on-menu-overlay #mobile-controls{display:none!important}
   #game-wrapper{border-width:0;border-radius:0;max-width:100vw;max-height:100dvh}
   #scoreboard{
     display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto auto auto;align-items:center;gap:4px;
-    padding:max(4px,env(safe-area-inset-top)) 6px 4px 6px;border-bottom-width:2.5px;
+    padding:calc(env(safe-area-inset-top) + 9px) 6px 5px 6px;border-bottom-width:2.5px;
   }
   #scoreboard::before,#scoreboard::after{display:none}
   .scoreboard-teams{display:contents;background:none;border:none;padding:0;box-shadow:none}
@@ -637,7 +638,7 @@ body.on-menu-overlay #mobile-controls{display:none!important}
 @media (orientation: landscape) and (pointer: coarse) {
   #game-wrapper{border-width:0;border-radius:0;max-width:100vw;max-height:100dvh}
   #scoreboard{
-    padding:max(3px,env(safe-area-inset-top)) 10px 3px 10px;
+    padding:calc(env(safe-area-inset-top) + 5px) 10px 4px 10px;
     gap:6px;min-height:0;border-bottom-width:2px;flex-wrap:nowrap;
   }
   .scoreboard-teams{padding:2px 4px;gap:4px}
@@ -1447,7 +1448,7 @@ body.idle-cursor,body.idle-cursor *{cursor:none!important}
 #mp-entry-panel .panel-label{margin-bottom:12px}
 @media (max-width:600px) and (orientation:portrait){#start-screen .start-cta-stack{margin-top:auto}#start-screen #kb-bottom-dock{margin-top:0}}   /* the button stays in one place whichever tab is open */
 @media (max-width:600px) and (orientation:portrait){
-  #start-screen .vs-showcase-wrap:not(.single-team){--c:clamp(78px,calc((100dvh - 463px - var(--pb)) / 2),176px);gap:0}
+  #start-screen .vs-showcase-wrap:not(.single-team){--c:clamp(78px,calc((100dvh - 470px - env(safe-area-inset-top) - var(--pb)) / 2),176px);gap:0}
   #start-screen .vs-showcase-wrap:not(.single-team) .vs-showcase-canvas{max-width:calc(var(--c) * 2.4286)}
   #start-screen .vs-showcase-wrap:not(.single-team)>#start-vs-badge{width:50px;height:50px;margin:-1px auto -4px;position:relative;z-index:5}
   #start-screen .dd-abbr-sub,#skills-screen .dd-abbr-sub{display:none}   /* the short name already stands at the top */
@@ -6835,11 +6836,35 @@ function openSkillsMenu() {
     sk.querySelector('.title-logo').after(document.getElementById('mode-tabs')); markModeTab();   // the same tabs, so that you can go straight to another mode
     sk.classList.remove('hidden');
 }
-// What belongs to the new tab glides in from the side the knob is moving to
-function slideIn(dir) {
-    const scr = ['start-screen', 'skills-screen'].map(i => document.getElementById(i)).find(e => !e.classList.contains('hidden')); if (!scr) return;
-    scr.scrollTop = 0; if (!dir || !scr.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    [...scr.children].forEach(e => { if (e.matches('.title-logo, #mode-tabs, .start-cta-stack') || !e.getClientRects().length) return; e.animate([{ transform: `translateX(${dir * 34}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 240, easing: 'cubic-bezier(.2,.8,.3,1)' }); });
+// The menu choices lie side by side like pages on a strip: the old page leaves on one side while the new one comes in from the other.
+// The title, the tabs and a start button that both pages have stay where they are.
+let slideGhost = null, slideRuns = [];
+document.addEventListener('click', e => { if (slideGhost && !e.target.closest('#mode-tabs')) { slideGhost.remove(); slideGhost = null; slideRuns.forEach(r => r.cancel()); slideRuns = []; } }, true);   // pressed something already: the page is simply there
+function slideTo(dir, change) {
+    const open = () => ['start-screen', 'skills-screen'].map(i => document.getElementById(i)).find(e => !e.classList.contains('hidden')), seen = e => e && e.getClientRects().length > 0, cta = document.querySelector('#start-screen .start-cta-stack');
+    slideRuns.forEach(r => r.cancel()); slideRuns = []; if (slideGhost) { slideGhost.remove(); slideGhost = null; }
+    const old = open(), skip = !dir || !old || !old.animate || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (skip) { change(); const n = open(); if (n) n.scrollTop = 0; return; }
+    const hadCta = seen(cta), ctaY = hadCta ? cta.getBoundingClientRect().top : 0, top = old.scrollTop, g = old.cloneNode(true), cv = old.querySelectorAll('canvas');
+    g.querySelectorAll('canvas').forEach((c, i) => { try { c.getContext('2d').drawImage(cv[i], 0, 0); } catch (e) {} });
+    g.classList.add('tab-ghost'); g.classList.remove('more-below'); g.setAttribute('aria-hidden', 'true'); g.inert = true;
+    change();
+    const scr = open(); if (!scr) return;
+    scr.scrollTop = 0; updateScrollFades();
+    const both = hadCta && seen(cta), W = scr.clientWidth, box = scr.getBoundingClientRect(), tabs = document.getElementById('mode-tabs').getBoundingClientRect(), z = viewZ || 1;
+    scr.parentNode.appendChild(g); g.scrollTop = top; slideGhost = g;
+    g.style.clipPath = `inset(${Math.max(0, (tabs.bottom - box.top) / z)}px 0 ${both ? Math.max(0, (box.bottom - ctaY) / z) : 0}px 0)`;
+    const o = { duration: 340, easing: 'cubic-bezier(.32,.72,.2,1)', fill: 'backwards' };
+    [...g.children].forEach(e => {
+        if (e.matches('.title-logo,#mode-tabs') || (both && e.matches('.start-cta-stack'))) { e.style.visibility = 'hidden'; return; }
+        slideRuns.push(e.animate([{ transform: 'none' }, { transform: `translateX(${-dir * W}px)` }], { ...o, fill: 'both' }));
+    });
+    [...scr.children].forEach(e => {
+        if (e.matches('.title-logo,#mode-tabs') || !seen(e)) return;
+        if (both && e === cta) { const d = (ctaY - e.getBoundingClientRect().top) / z; if (Math.abs(d) > 1) slideRuns.push(e.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], o)); return; }
+        slideRuns.push(e.animate([{ transform: `translateX(${dir * W}px)` }, { transform: 'none' }], o));
+    });
+    setTimeout(() => { if (slideGhost === g) { g.remove(); slideGhost = null; slideRuns = []; } }, 360);
 }
 function markModeTab() { document.querySelectorAll('#mode-tabs .mode-tab-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === activeMode)); modeTabs.sync(); }
 // A row of buttons as a slider: tap a word and the knob glides there, or drag the knob (or anywhere along the track). It follows the class that marks the chosen button.
@@ -6940,7 +6965,7 @@ const DAILY_GOALS = { win: 'VINN MATCHEN', clean: 'SLÄPP INTE IN NÅGOT MÅL', 
 function renderDayPanel() {
     const step = dailyStep(), sc = dailyLadder()[step], rec = loadDailyRecord(), open = dailyOpen(rec), my = rec.lv[sc.diff], st = dailyStats(rec), set = (id, t) => { document.getElementById(id).textContent = t; };
     set('day-name', sc.title); set('day-hs', sc.home); set('day-as', sc.away); setClockText(document.getElementById('day-time'), fmtClock(sc.time)); set('day-goal', DAILY_GOALS[sc.goal]);
-    document.querySelectorAll('#day-steps button').forEach((b, i) => {
+    [...document.getElementById('day-steps').children].forEach((b, i) => {
         const done = !!(rec.lv[DAILY_LEVELS[i]] || {}).done;
         b.classList.toggle('selected', i === step); b.classList.toggle('done', done); b.classList.toggle('locked', i > open);
         b.setAttribute('aria-label', DIFFS[DAILY_LEVELS[i]].label + (done ? ', klarad' : i > open ? ', låst' : ''));
@@ -14231,18 +14256,19 @@ function renderWorld(replayFrame) {
     const isIpadLandscape = (window.innerWidth >= 700 && window.innerWidth > window.innerHeight && window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
     const totalW = isIpadLandscape ? (RINK.W + SIDE_M * 2.4) : (RINK.W + SIDE_M * 2);
     let introZoomMult = 1.0, introCamXOff = 0, introCamYOverride = null;
+    const introTop = isPhonePortrait ? 1.56 : 2.20;
     if (gameState === 'FACEOFF' && introCam.active) {
         const prog = Math.min(1, introCam.t / introCam.dur);
         if (prog < 0.72) {
             const p1 = prog / 0.72;
             const e1 = p1 < 0.5 ? 4 * p1 * p1 * p1 : 1 - Math.pow(-2 * p1 + 2, 3) / 2;
-            introZoomMult = 0.54 + 1.66 * e1;
-            introCamXOff = Math.sin((1 - e1) * Math.PI) * 170;
+            introZoomMult = 0.54 + (introTop - 0.54) * e1;
+            introCamXOff = isPhonePortrait ? 0 : Math.sin((1 - e1) * Math.PI) * 170;
             introCamYOverride = (RINK.H - 200) * (1 - e1) + RINK.CY * e1;
         } else {
             const p2 = (prog - 0.72) / 0.28;
             const e2 = p2 * p2 * (3 - 2 * p2);
-            introZoomMult = 2.20 - (1.20 - foZoomMax()) * e2;   // lands straight in the faceoff picture
+            introZoomMult = introTop - (introTop - 1 - foZoomMax()) * e2;   // lands straight in the faceoff picture
             introCamXOff = 0;
             introCamYOverride = RINK.CY - 14 * e2;
         }
@@ -15498,14 +15524,12 @@ document.querySelectorAll('#mode-tabs .mode-tab-btn').forEach(btn => {
         const inSkills = !document.getElementById('skills-screen').classList.contains('hidden');
         if (inSkills && btn.dataset.mode === 'skills') return;
         const from = modeTabs.btns.findIndex(b => b.dataset.mode === activeMode), dir = Math.sign(modeTabs.btns.indexOf(btn) - from);
-        if (inSkills) { activeMode = btn.dataset.mode; dailySel = null; keepPick = true; quitToMenu(); slideIn(dir); return; }
-        sound.playClick();
-        activeMode = btn.dataset.mode; dailySel = null;
-        if (activeMode === 'skills') {
-            openSkillsMenu(); slideIn(dir);
-            return;
-        }
-        updateStartScreenModeUI(); slideIn(dir);
+        slideTo(dir, () => {
+            if (inSkills) { activeMode = btn.dataset.mode; dailySel = null; keepPick = true; quitToMenu(); return; }
+            activeMode = btn.dataset.mode; dailySel = null;
+            if (activeMode === 'skills') { openSkillsMenu(); return; }
+            sound.playClick(); updateStartScreenModeUI();
+        });
     });
 });
 document.querySelectorAll('#day-steps button').forEach((b, i) => b.addEventListener('click', () => { sound.playClick(); dailySel = i; renderDayPanel(); }));
@@ -15776,7 +15800,7 @@ document.querySelectorAll('#skills-grid .skill-info').forEach(b => b.addEventLis
     document.querySelectorAll('#skills-grid .skill-info').forEach(o => { const on = o === b && open; o.setAttribute('aria-expanded', on); document.getElementById(o.getAttribute('aria-controls')).classList.toggle('hidden', !on); });
 }));
 document.getElementById('skills-all4-btn').addEventListener('click', () => startSkillsRun(['targets', 'slapshot', 'lap', 'shootout'], true));
-document.getElementById('skills-back-btn').addEventListener('click', () => { activeMode = 'match'; keepPick = true; quitToMenu(); slideIn(-1); });
+document.getElementById('skills-back-btn').addEventListener('click', () => { slideTo(-1, () => { activeMode = 'match'; keepPick = true; quitToMenu(); }); });
 document.getElementById('sr-again-btn').addEventListener('click', () => { sound.playClick(); startDailyChallenge(dailyRun.sc.step); });
 document.getElementById('sr-menu-btn').addEventListener('click', () => { if (activeMode === 'daily') { sound.playClick(); quitToMenu(); } else openSkillsMenu(); });
 document.getElementById('mp-host-lost-leave').addEventListener('click', () => { sound.playClick(); mp.leaveRoom(true); });
